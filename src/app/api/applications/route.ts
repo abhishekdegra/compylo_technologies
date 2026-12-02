@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   const parsed = applicationSchema.safeParse(fields);
   if (!parsed.success) return NextResponse.json({ message: "Please complete all required fields." }, { status: 400 });
   if (!(resume instanceof File) || !resume.size) return NextResponse.json({ message: "Please attach your résumé." }, { status: 400 });
-  if (resume.size > maxResumeBytes) return NextResponse.json({ message: "Résumé must be under 5 MB." }, { status: 413 });
+  if (resume.size > maxResumeBytes) return NextResponse.json({ message: "Résumé must be under 4 MB." }, { status: 413 });
   const bytes = Buffer.from(await resume.arrayBuffer());
   const pdfHeader = /^%PDF-[12]\.\d(?:\r\n|\n|\r)/.test(bytes.subarray(0, 16).toString("ascii"));
   const pdfTrailer = /%%EOF[\t\r\n ]*$/.test(bytes.subarray(-1024).toString("ascii"));

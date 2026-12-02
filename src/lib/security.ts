@@ -62,7 +62,7 @@ export function checkApiRate(request: NextRequest) {
   return path === "/api/auth/login" ? rateLimit(`${path}:shared`, limit, windowMs) : 0;
 }
 
-export const maxResumeBytes = 5 * 1024 * 1024;
+export const maxResumeBytes = 4 * 1024 * 1024;
 
 export async function readBody(request: NextRequest, format: "json" | "multipart") {
   const multipart = format === "multipart";
