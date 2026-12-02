@@ -5,7 +5,9 @@ import { getSectionDefinition, websiteSectionKeys } from "@/lib/website-sections
 import { getWebsiteSections } from "@/lib/website-settings";
 
 export default async function WebsitePage() {
-  if ((await getAdminSession())?.role !== "SUPER_ADMIN") redirect("/admin/dashboard");
+  const session = await getAdminSession();
+  if (!session) redirect("/admin/login");
+  if (session.role !== "SUPER_ADMIN") redirect("/admin/dashboard");
 
   const sections = await getWebsiteSections();
   const groups = [...new Set(websiteSectionKeys.map((key) => getSectionDefinition(key).group))];

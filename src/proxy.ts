@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 import { checkApiRate, isSameOrigin } from "@/lib/security";
 
 export async function proxy(request: NextRequest) {

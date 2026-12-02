@@ -1,32 +1,17 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
-import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { prisma } from "@/lib/prisma";
+import {
+  authConfigured,
+  SESSION_COOKIE,
+  SESSION_DURATION,
+  signSessionToken,
+  verifySessionToken,
+  type AdminSession,
+} from "@/lib/session-token";
 
-export const SESSION_COOKIE = process.env.NODE_ENV === "production"
-  ? "__Host-compylo_admin_session"
-  : "compylo_admin_session";
-const SESSION_DURATION = 60 * 60 * 8;
-
-type AdminSession = JWTPayload & {
-  sub: string;
-  jti: string;
-  username: string;
-  role: "SUPER_ADMIN" | "EDITOR";
-  sessionVersion: number;
-};
-
-function getSecret() {
-  const secret = process.env.AUTH_SECRET;
-  if (!authConfigured() || !secret) throw new Error("Configure a random AUTH_SECRET of at least 32 characters.");
-  return new TextEncoder().encode(secret);
-}
-
-export function authConfigured() {
-  const secret = process.env.AUTH_SECRET;
-  return Boolean(secret && secret.length >= 32 && !/^(replace-with|local-development|generate-locally)/i.test(secret));
-}
+export { authConfigured, SESSION_COOKIE, verifySessionToken, type AdminSession };
 
 export async function createSessionToken(user: { id: string; username: string; role: "SUPER_ADMIN" | "EDITOR"; sessionVersion: number }) {
   const id = randomUUID();
@@ -36,28 +21,10 @@ export async function createSessionToken(user: { id: string; username: string; r
     prisma.adminSession.create({ data: { id, adminUserId: user.id, expiresAt } }),
   ]);
   try {
-    return await new SignJWT({ username: user.username, role: user.role, sessionVersion: user.sessionVersion })
-      .setProtectedHeader({ alg: "HS256" })
-      .setSubject(user.id)
-      .setJti(id)
-      .setIssuedAt()
-      .setExpirationTime(Math.floor(expiresAt.getTime() / 1000))
-      .sign(getSecret());
+    return await signSessionToken(user, id, expiresAt);
   } catch (error) {
     await prisma.adminSession.deleteMany({ where: { id } }).catch(() => {});
     throw error;
-  }
-}
-
-export async function verifySessionToken(token: string): Promise<AdminSession | null> {
-  try {
-    const { payload } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
-    if (!payload.sub || !payload.jti || typeof payload.username !== "string" ||
-      typeof payload.sessionVersion !== "number" ||
-      (payload.role !== "SUPER_ADMIN" && payload.role !== "EDITOR")) return null;
-    return payload as AdminSession;
-  } catch {
-    return null;
   }
 }
 

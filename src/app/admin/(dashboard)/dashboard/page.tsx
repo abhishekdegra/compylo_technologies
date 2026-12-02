@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowUpRight, BriefcaseBusiness, CalendarDays, Inbox, Layers3, UsersRound } from "lucide-react";
+import { getAdminSession } from "@/lib/auth";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  if (!(await getAdminSession())) redirect("/admin/login");
   let stats = { leads: 0, appointments: 0, applications: 0, services: 0 };
   let recent: { id: string; name: string; email: string; createdAt: Date; status: string }[] = [];
   if (databaseEnabled()) {

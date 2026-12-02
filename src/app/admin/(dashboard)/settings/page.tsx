@@ -7,7 +7,9 @@ import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  if ((await getAdminSession())?.role !== "SUPER_ADMIN") redirect("/admin/dashboard");
+  const session = await getAdminSession();
+  if (!session) redirect("/admin/login");
+  if (session.role !== "SUPER_ADMIN") redirect("/admin/dashboard");
   let values = company;
   if (databaseEnabled()) {
     try { const setting = await prisma.siteSetting.findUnique({ where: { key: "company" } }); if (setting?.value && typeof setting.value === "object") values = { ...company, ...(setting.value as Partial<typeof company>) }; } catch { /* setup state */ }
