@@ -11,10 +11,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const id = cleanText((await params).id, 50);
   if (!id) return NextResponse.json({ message: "Missing application id." }, { status: 400 });
 
-  const application = await prisma.jobApplication.findUnique({
-    where: { id },
-    select: { resumeName: true, resumeType: true, resumeData: true },
-  });
+  let application;
+  try {
+    application = await prisma.jobApplication.findUnique({
+      where: { id },
+      select: { resumeName: true, resumeType: true, resumeData: true },
+    });
+  } catch {
+    return NextResponse.json({ message: "Could not load résumé." }, { status: 503 });
+  }
   if (!application?.resumeData) {
     return NextResponse.json({ message: "Résumé not found." }, { status: 404 });
   }
