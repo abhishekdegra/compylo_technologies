@@ -1,0 +1,49 @@
+"use client";
+
+import { BotCheck, resetBotCheck } from "@/components/bot-check";
+
+import { FormEvent, useState } from "react";
+import { FileUp, LoaderCircle } from "lucide-react";
+import type { PublicJob } from "@/lib/fallback-data";
+
+export function CareerForm({ jobs, defaultPosition = "" }: { jobs: PublicJob[]; defaultPosition?: string }) {
+  const [state, setState] = useState<{ type: "idle" | "loading" | "success" | "error"; message?: string }>({ type: "idle" });
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setState({ type: "loading" });
+    const form = event.currentTarget;
+    try {
+      const response = await fetch("/api/applications", { method: "POST", body: new FormData(form) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not submit your application.");
+      form.reset();
+      setState({ type: "success", message: "Application received. If your profile matches, our team will contact you." });
+    } catch (error) {
+      setState({ type: "error", message: error instanceof Error ? error.message : "Something went wrong." });
+    } finally {
+      resetBotCheck(form);
+    }
+  }
+
+  return (
+    <form method="post" className="form-card form-card-compact" onSubmit={submit} id="apply">
+      <h2>Apply to Compylo.</h2>
+      <p>Share the essentials. A PDF résumé is ideal and must be under 5 MB.</p>
+      <div className="form-grid">
+        <div className="field full"><label htmlFor="position">Position *</label><select id="position" name="position" required defaultValue={defaultPosition}><option value="" disabled>Choose a role</option>{jobs.map((job) => <option key={job.id} value={job.title}>{job.title}</option>)}<option>General application</option></select></div>
+        <div className="field"><label htmlFor="candidate-name">Full name *</label><input id="candidate-name" name="name" autoComplete="name" required /></div>
+        <div className="field"><label htmlFor="candidate-email">Email *</label><input id="candidate-email" name="email" type="email" autoComplete="email" required /></div>
+        <div className="field"><label htmlFor="candidate-phone">Phone *</label><input id="candidate-phone" name="phone" type="tel" autoComplete="tel" required /></div>
+        <div className="field"><label htmlFor="experience">Experience *</label><select id="experience" name="experience" defaultValue="" required><option value="" disabled>Select experience</option><option>0–1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option></select></div>
+        <div className="field full"><label htmlFor="resume">Résumé (PDF, max 5 MB) *</label><input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required /></div>
+        <div className="honeypot" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
+        <div className="field full"><label htmlFor="candidate-message">A short note</label><textarea id="candidate-message" name="message" placeholder="Tell us what kind of work excites you." /></div>
+      </div>
+      <BotCheck action="applications" />
+      <div className="form-footer"><button className="button" disabled={state.type === "loading"}>{state.type === "loading" ? <LoaderCircle className="spin" size={17} /> : <FileUp size={17} />} Submit application</button></div>
+      {state.type === "success" && <div className="form-message success" role="status">{state.message}</div>}
+      {state.type === "error" && <div className="form-message error" role="alert">{state.message}</div>}
+    </form>
+  );
+}

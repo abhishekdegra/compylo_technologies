@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CTA } from "@/components/cta";
+import { AmbientMotion } from "@/components/ambient-motion";
+import { ProjectPathPicker } from "@/components/project-path-picker";
+import { ServiceExplorer } from "@/components/service-explorer";
+import { ServiceIcon } from "@/components/service-icon";
+import { getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
+import { getWebsiteSections } from "@/lib/website-settings";
+import { visibleProjectPaths } from "@/lib/project-paths";
+import { getServicePresentation } from "@/lib/service-presentation";
+import { enabledWorkExample } from "@/lib/work-examples";
+import styles from "./services.module.css";
+
+const defaultMetadata: Metadata = { title: "Services", description: "Website design and development, mobile applications, AI automation, cloud, product design and digital growth from Compylo Technologies." };
+
+export function generateMetadata() {
+  return getPublicMetadata("services", defaultMetadata);
+}
+
+export default async function ServicesPage() {
+  const [services, page, sections] = await Promise.all([getServices(), getPageCopy("services", { slug: "services", eyebrow: "Capabilities", headline: "A complete product team,", accent: "without the handoffs.", description: "Strategy, product design, software engineering and growth expertise—joined from day one, shaped around the outcome you need." }), getWebsiteSections()]);
+  const showCatalogue = sections.servicesCatalogue.enabled && services.length > 0;
+  const paths = visibleProjectPaths(sections.servicesGuide);
+
+  return (
+    <>
+      <section className={styles.hero} aria-labelledby="services-title" data-ambient-motion>
+        <div className={`shell ${styles.heroGrid}`} data-explorer={showCatalogue}>
+          <div className={styles.heroCopy}>
+            <p className="eyebrow light">{page.eyebrow}</p>
+            <h1 id="services-title">{page.headline}{page.accent && <> <span>{page.accent}</span></>}</h1>
+            <p className={styles.lead}>{page.description}</p>
+            <div className={styles.actions}>
+              {showCatalogue && <a href="#capabilities" className="button">Compare services</a>}
+              {!showCatalogue && paths.length > 0 && <a href="#project-goals" className="button">Find a starting point</a>}
+              <Link href="/book" className={styles.jump}>Book a free call</Link>
+            </div>
+          </div>
+          {showCatalogue && <ServiceExplorer services={services.map(({ id, slug, title, summary, icon }) => ({ id, slug, title, summary, icon }))} />}
+        </div>
+      </section>
+
+      {showCatalogue && (
+        <section className={`section ${styles.catalogue}`} id="capabilities" aria-labelledby="capability-heading">
+          <div className="shell">
+            <div className={`${styles.sectionHead} ${styles.catalogueHead}`}>
+              <div>
+                <h2 id="capability-heading">{sections.servicesCatalogue.title}</h2>
+                <p>{sections.servicesCatalogue.text}</p>
+              </div>
+              {paths.length > 0 && <a href="#project-goals" className={styles.goalJump}>Find a starting point</a>}
+            </div>
+            <div className={styles.serviceGrid}>
+              {services.map((service) => {
+                const { tone, fit } = getServicePresentation(service.slug, service.title);
+                const example = enabledWorkExample(sections.workConcepts, fit?.example);
+                const handoverExample = service.slug === "cloud-devops" && sections.aboutStory.enabled && sections.aboutStory.items[2]?.enabled;
+                return (
+                  <article key={service.id} id={service.slug} className={styles.serviceCard} data-tone={tone} data-ambient-motion>
+                    <div className={styles.serviceArt} aria-hidden="true"><ServiceIcon name={service.icon} size={39} /></div>
+                    <div className={styles.cardCopy}>
+                      <h3>{service.title}</h3>
+                      <p>{fit ? service.summary : service.description}</p>
+                      {fit && <dl className={styles.serviceFit}>
+                        <div><dt>Good fit for</dt><dd>{fit.audience}</dd></div>
+                        <div><dt>What you get</dt><dd>{fit.delivery}</dd></div>
+                        <div><dt>First milestone</dt><dd>{fit.milestone}</dd></div>
+                      </dl>}
+                      {(fit || service.capabilities.length > 0) && (
+                        <details className={styles.details}>
+                          <summary>What’s included</summary>
+                          {fit && <p>{service.description}</p>}
+                          {service.capabilities.length > 0 && <ul className="studio-tags">{service.capabilities.map((capability) => <li key={capability}>{capability}</li>)}</ul>}
+                        </details>
+                      )}
+                      <div className={styles.cardActions}>
+                        <Link href={`/contact?service=${encodeURIComponent(service.slug)}#project-brief`} className="button button-secondary"
+                          aria-label={`Discuss ${service.title}`}>Discuss this service</Link>
+                        {example && <Link href={`/work?concept=${example}#work-concepts`} className={styles.exampleLink}
+                          aria-label={`See an interactive example for ${service.title}`}>See an example</Link>}
+                        {handoverExample && <Link href="/about#sample-handover" className={styles.exampleLink}>See a handover sample</Link>}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {paths.length > 0 && <section className={`section ${styles.engagement}`} id="project-goals" aria-labelledby="engagement-heading">
+        <div className="shell">
+          <div className={styles.sectionHead}>
+            <h2 id="engagement-heading">{sections.servicesGuide.title}</h2>
+            <p>{sections.servicesGuide.text}</p>
+          </div>
+          <ProjectPathPicker paths={paths} />
+        </div>
+      </section>}
+
+      {sections.servicesCta.enabled && <CTA title={sections.servicesCta.title} text={sections.servicesCta.text} variant="capabilities" />}
+      <AmbientMotion />
+    </>
+  );
+}

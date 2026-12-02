@@ -1,0 +1,49 @@
+.timeChoice {
+  min-inline-size: 0;
+  margin: 16px 0;
+  padding: 10px 13px 14px;
+  border: 1px solid #bfd8ed;
+  border-radius: 13px;
+  background: #eaf5fe;
+}
+.timeChoice legend {
+  padding: 0 6px;
+  color: #154e78;
+  font-size: .85rem;
+  font-weight: 800;
+}
+.timeChoice legend svg { margin-right: 5px; vertical-align: -.21em; }
+.timeFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.timeFields input,
+.timeFields select { width: 100%; min-width: 0; }
+.timeFields input::-webkit-date-and-time-value { text-align: left; }
+.contactFields { margin-top: 12px; }
+.extra {
+  margin-top: 14px;
+  border: 1px solid #c9ddec;
+  border-radius: 12px;
+  background: #f8fcff;
+}
+.extra summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: inherit;
+  color: #1a527e;
+  font-size: .86rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.extra summary::-webkit-details-marker { display: none; }
+.extra summary:hover { background: #eaf5fe; }
+.extra summary small { color: #4e687e; font-size: .75rem; font-weight: 600; }
+.extra summary svg { flex: none; margin-left: auto; }
+.extra[open] summary svg { transform: rotate(180deg); }
+.extra > div { padding: 3px 12px 12px; }
+
+@media (max-width: 440px) {
+  .timeFields { grid-template-columns: minmax(0, 1fr); }
+}
