@@ -1,7 +1,5 @@
 .section {
   scroll-margin-top: var(--header-scroll-offset);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 27.5rem;
   background: radial-gradient(ellipse at 79% 80%, #eaf6ff, transparent 58%);
 }
 
@@ -218,16 +216,34 @@
 .action[data-action="brief"]:is(:hover, :focus-visible) .actionArrow { background: #c5d9ff; border-color: #c5d9ff; color: #102946; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .panel[data-in-view] .orbit { animation: orbit-entry 1.12s var(--ease) both; }
-  .panel[data-in-view] .orbitCross { animation: cross-entry 1.18s var(--ease) both; }
-  .panel[data-in-view] .core { animation: core-entry 1.26s var(--ease) both; }
-  .panel[data-in-view] .action[data-action="book"]::before { animation: action-shine 1.35s .3s var(--ease) both; }
+  .panel[data-in-view] .orbit {
+    animation: orbit-entry 1.12s var(--ease) both, orbit-spin 16s linear 1.12s infinite;
+  }
+  .panel[data-in-view] .orbitCross {
+    animation: cross-entry 1.18s var(--ease) both, cross-spin 22s linear 1.18s infinite;
+  }
+  .panel[data-in-view] .focusRing {
+    animation: ring-pulse 5.5s ease-in-out infinite;
+  }
+  .panel[data-in-view] .core {
+    animation: core-entry 1.26s var(--ease) both, core-pulse 4.5s ease-in-out 1.26s infinite;
+  }
+  .panel[data-in-view] .action[data-action="book"]::before {
+    animation: action-shine 5.2s .3s var(--ease) infinite;
+  }
 }
 
 @keyframes orbit-entry { from { transform: rotate(-34deg) scale(.84); opacity: .45; } }
 @keyframes cross-entry { from { transform: rotate(63deg) scale(.88); opacity: .4; } }
 @keyframes core-entry { from { scale: .67; opacity: .55; } 62% { scale: 1.12; } }
-@keyframes action-shine { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+@keyframes orbit-spin { from { transform: rotate(-17deg); } to { transform: rotate(343deg); } }
+@keyframes cross-spin { from { transform: rotate(35deg); } to { transform: rotate(-325deg); } }
+@keyframes ring-pulse { 0%, 100% { scale: 1; opacity: .72; } 50% { scale: 1.16; opacity: 1; } }
+@keyframes core-pulse {
+  0%, 100% { scale: 1; box-shadow: 0 0 28px rgb(var(--orbit-color) / .68), 0 0 78px rgb(var(--orbit-color) / .26); }
+  50% { scale: 1.09; box-shadow: 0 0 42px rgb(var(--orbit-color) / .95), 0 0 110px rgb(var(--orbit-color) / .45); }
+}
+@keyframes action-shine { 0% { background-position: 200% 0; } 34%, 100% { background-position: -100% 0; } }
 
 @media (max-width: 740px) {
   .intro { max-width: 79%; }
