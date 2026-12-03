@@ -1,34 +1,36 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { FragmentScroll } from "@/components/fragment-scroll";
+import { JsonLd } from "@/components/json-ld";
 import { SocialIcon } from "@/components/social-icon";
-import { getCompanySettings, getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
+import { getCompanySettings, getPageCopy, getServices } from "@/lib/content";
 import { visibleProjectPaths } from "@/lib/project-paths";
+import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
 import { getVisibleSocialLinks } from "@/lib/social";
 import { getWebsiteSections } from "@/lib/website-settings";
 
-const defaultMetadata: Metadata = { title: "Contact", description: "Talk to Compylo Technologies about your web, mobile, AI, cloud or digital product project." };
-
 export function generateMetadata() {
-  return getPublicMetadata("contact", defaultMetadata);
+  return buildPageMetadata("contact");
 }
 
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const [page, company, services, query, sections] = await Promise.all([
+  const [page, company, services, query, sections, structuredData] = await Promise.all([
     getPageCopy("contact", { slug: "contact", eyebrow: "Contact", headline: "Let’s make the next move", accent: "a clear one.", description: "Share the challenge, the idea or even the rough outline. We’ll help you turn it into a practical next step." }),
     getCompanySettings(),
     getServices(),
     searchParams,
     getWebsiteSections(),
+    getInnerPageJsonLd({ crumbs: [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }] }),
   ]);
   const service = services.find(({ slug }) => slug === query.service);
   const goal = visibleProjectPaths(sections.servicesGuide).find(({ id }) => id === query.goal);
   const socialLinks = getVisibleSocialLinks(company);
 
   return (
-    <section className="studio-contact">
+    <>
+      <JsonLd data={structuredData} />
+      <section className="studio-contact">
       <div className="shell form-page-grid">
         <div className="studio-contact-copy">
           <p className="eyebrow light">{page.eyebrow}</p>
@@ -64,6 +66,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
           )}
         </ul>}
       </div>
-    </section>
+      </section>
+    </>
   );
 }

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <linearGradient id="outer" x1="42" y1="39" x2="253" y2="238" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08285c"/>
+      <stop offset=".27" stop-color="#0763bf"/>
+      <stop offset=".51" stop-color="#46c7ff"/>
+      <stop offset=".75" stop-color="#0877e1"/>
+      <stop offset="1" stop-color="#0a255a"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="223" y1="23" x2="85" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e8faff"/>
+      <stop offset=".19" stop-color="#6cd6ff"/>
+      <stop offset=".42" stop-color="#209ef2"/>
+      <stop offset=".7" stop-color="#07499d"/>
+      <stop offset="1" stop-color="#092355"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="40" y1="98" x2="218" y2="237" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#067ee6"/>
+      <stop offset=".35" stop-color="#c4f8ff"/>
+      <stop offset=".55" stop-color="#49c7ff"/>
+      <stop offset=".82" stop-color="#0d6bcf"/>
+      <stop offset="1" stop-color="#97e5ff"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="113" y1="126" x2="229" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b547d"/>
+      <stop offset=".35" stop-color="#9baec9"/>
+      <stop offset=".71" stop-color="#f6fbff"/>
+      <stop offset="1" stop-color="#b8c9dd"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="155" y1="235" x2="191" y2="278" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#edf9ff"/>
+      <stop offset=".39" stop-color="#c4d3e7"/>
+      <stop offset=".68" stop-color="#7188a9"/>
+      <stop offset="1" stop-color="#2b456f"/>
+    </linearGradient>
+    <linearGradient id="depth" x1="81" y1="250" x2="176" y2="45" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#071836"/>
+      <stop offset="1" stop-color="#122e5d"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 15)">
+    <path d="M253 28C178 6 107 29 66 69 17 118 5 179 35 227c29 46 89 64 142 50 52-14 91-55 111-99-28 28-61 48-107 52-50 4-93-17-109-57-15-36 2-79 34-104 38-30 84-43 147-41Z" fill="url(#depth)"/>
+    <path d="M253 26C176-1 100 25 53 80 12 127 13 182 39 218c28 40 78 55 129 45 54-10 93-38 116-83-35 34-88 53-135 48-54-7-91-37-96-76-5-37 16-74 55-99 41-26 92-31 145-27Z" fill="url(#outer)"/>
+    <path d="M250 25C187-1 116 18 74 58c-33 31-39 72-24 106 17 36 52 55 93 60-39-16-62-40-66-70-5-38 16-78 53-102 34-22 72-30 120-27Z" fill="url(#inner)"/>
+    <path d="M77 61c-27 27-38 63-33 87 8 42 50 75 105 82 53 7 96-13 135-50-35 47-81 68-130 68-61 0-118-31-126-84-5-36 15-76 49-103Z" fill="url(#edge)"/>
+    <path d="M287 177c-27 52-69 88-121 99-36 7-69-1-96-18 31 13 65 15 96 3 47-15 89-46 121-84Z" fill="url(#tail)"/>
+    <path d="M82 258c32 9 62 9 91-1 41-13 82-39 114-80-22 38-54 65-94 80-38 14-81 17-111 1Z" fill="#edf6ff" opacity=".68"/>
+    <path d="M91 155c-7-29 4-68 34-94 29-24 66-31 105-33h18l10 8h11v7h-15l-10-7h-13c-46 4-75 14-99 35 27-17 55-24 80-25l10-5h22l18 8 37 8-2 8-37-7-18-8h-17l-12 6c-42 1-78 14-105 39 27-21 62-29 94-29h22l32 1v8l-30-1h-21c-37 0-70 11-87 27 42-29 104-30 156 12l-12 7c-51-32-102-37-142-8-17 13-24 24-29 43Z" fill="url(#metal)"/>
+    <g stroke="#c6d5e8" stroke-width="4">
+      <circle cx="273" cy="39" r="6"/>
+      <circle cx="301" cy="61" r="6"/>
+      <circle cx="260" cy="72" r="6"/>
+    </g>
+    <path d="M70 63c32-33 83-50 128-47 19 1 38 4 53 10-62-15-125-4-181 37Z" fill="#c2f3ff" opacity=".85"/>
+  </g>
+</svg>

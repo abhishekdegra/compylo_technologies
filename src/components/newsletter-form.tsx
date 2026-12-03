@@ -34,7 +34,7 @@ export function NewsletterForm() {
       <input id="newsletter-email" name="email" type="email" autoComplete="email"
         placeholder="Work email" required suppressHydrationWarning />
       <div className="honeypot" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
-      <button type="submit" aria-label={state === "loading" ? "Subscribing" : "Subscribe"} disabled={state === "loading"} suppressHydrationWarning>
+      <button type="submit" aria-label={state === "loading" ? "Subscribing" : "Join the Compylo Technologies newsletter"} disabled={state === "loading"} suppressHydrationWarning>
         {state === "loading" ? <BrandSpinner label="Subscribing" small /> : "Join"}
       </button>
       <BotCheck action="newsletter" />

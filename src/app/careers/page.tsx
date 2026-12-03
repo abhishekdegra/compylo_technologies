@@ -1,25 +1,31 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { BrainCircuit, BriefcaseBusiness, FileText, Laptop2, Lightbulb, MapPin, TimerReset } from "lucide-react";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { CareerForm } from "@/components/career-form";
-import { getJobs, getPageCopy, getPublicMetadata } from "@/lib/content";
+import { getJobs, getPageCopy } from "@/lib/content";
+import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
 import { getWebsiteSections } from "@/lib/website-settings";
 
-const defaultMetadata: Metadata = { title: "Careers", description: "Explore open engineering, design, AI and growth roles at Compylo Technologies in Jaipur and remote." };
-
 export function generateMetadata() {
-  return getPublicMetadata("careers", defaultMetadata);
+  return buildPageMetadata("careers");
 }
 export const dynamic = "force-dynamic";
 
 const benefitIcons = [BrainCircuit, Lightbulb, Laptop2, TimerReset];
 
 export default async function CareersPage({ searchParams }: PageProps<"/careers">) {
-  const [jobs, page, query, sections] = await Promise.all([getJobs(), getPageCopy("careers", { slug: "careers", eyebrow: "Careers", headline: "Do the best work of your career—", accent: "so far.", description: "Work on meaningful digital products, learn with talented people and help shape a company where quality and momentum reinforce each other." }), searchParams, getWebsiteSections()]);
+  const [jobs, page, query, sections, structuredData] = await Promise.all([
+    getJobs(),
+    getPageCopy("careers", { slug: "careers", eyebrow: "Careers", headline: "Do the best work of your career—", accent: "so far.", description: "Work on meaningful digital products, learn with talented people and help shape a company where quality and momentum reinforce each other." }),
+    searchParams,
+    getWebsiteSections(),
+    getInnerPageJsonLd({ crumbs: [{ name: "Home", path: "/" }, { name: "Careers", path: "/careers" }] }),
+  ]);
   const selectedJob = jobs.find((job) => job.slug === query.role);
   return (
     <>
+      <JsonLd data={structuredData} />
       <PageHero theme="careers" eyebrow={page.eyebrow} title={<>{page.headline} {page.accent && <span className="text-accent">{page.accent}</span>}</>}
         actions={<a href={jobs.length ? "#open-roles" : "#apply"} className="button">{jobs.length ? "See open roles" : "Send a general application"}</a>}
         aside={<aside className="studio-manifesto careers-preview">
@@ -49,7 +55,7 @@ export default async function CareersPage({ searchParams }: PageProps<"/careers"
                 </article>
               ))}
             </div>
-          ) : <a className="button button-secondary" href="#apply">Send a general application</a>}
+          ) : <a className="button button-secondary" href="#apply" aria-label="Send a general job application to Compylo Technologies">Send a general application</a>}
         </div>
       </section>
       {sections.careersBenefits.enabled && <section className="section studio-dark">

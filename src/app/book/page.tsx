@@ -1,21 +1,27 @@
-import type { Metadata } from "next";
 import { CalendarClock, Check, MessageCircle, ShieldCheck } from "lucide-react";
 import { AppointmentForm } from "@/components/appointment-form";
 import { FragmentScroll } from "@/components/fragment-scroll";
-import { getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
+import { JsonLd } from "@/components/json-ld";
+import { getPageCopy, getServices } from "@/lib/content";
+import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
 import { getWebsiteSections } from "@/lib/website-settings";
 import { firstAppointmentDate } from "@/lib/booking";
 
-const defaultMetadata: Metadata = { title: "Book a Call", description: "Book a free 30-minute discovery call with Compylo Technologies." };
-
 export function generateMetadata() {
-  return getPublicMetadata("book", defaultMetadata);
+  return buildPageMetadata("book");
 }
 
 export default async function BookPage() {
-  const [page, sections, services] = await Promise.all([getPageCopy("book", { slug: "book", eyebrow: "Free discovery call", headline: "Thirty minutes.", accent: "Zero hard sell.", description: "Bring the goal, the blocker or the half-formed idea. We’ll help clarify the opportunity and the most sensible next step." }), getWebsiteSections(), getServices()]);
+  const [page, sections, services, structuredData] = await Promise.all([
+    getPageCopy("book", { slug: "book", eyebrow: "Free discovery call", headline: "Thirty minutes.", accent: "Zero hard sell.", description: "Bring the goal, the blocker or the half-formed idea. We’ll help clarify the opportunity and the most sensible next step." }),
+    getWebsiteSections(),
+    getServices(),
+    getInnerPageJsonLd({ crumbs: [{ name: "Home", path: "/" }, { name: "Book a Call", path: "/book" }] }),
+  ]);
   return (
-    <section className="page-hero booking-page" aria-labelledby="booking-title">
+    <>
+      <JsonLd data={structuredData} />
+      <section className="page-hero booking-page" aria-labelledby="booking-title">
       <div className="shell form-page-grid">
         <div className="page-hero-copy">
           <p className="eyebrow">{page.eyebrow}</p>
@@ -39,6 +45,7 @@ export default async function BookPage() {
           </div>
         </aside>}
       </div>
-    </section>
+      </section>
+    </>
   );
 }

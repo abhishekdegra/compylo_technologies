@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { ArrowDown, ArrowUpRight, CalendarDays, CircleCheck, Gauge, GitBranch } from "lucide-react";
 import { BrandOrbit } from "@/components/brand-orbit";
 import { CTA } from "@/components/cta";
@@ -7,11 +6,12 @@ import { DeliverySteps } from "@/components/delivery-steps";
 import { EngineeringMotion } from "@/components/engineering-motion";
 import { FingerprintTrace } from "@/components/fingerprint-trace";
 import { AmbientMotion } from "@/components/ambient-motion";
+import { JsonLd } from "@/components/json-ld";
 import { ServiceShowcase } from "@/components/service-showcase";
 import { TechnologyMark, technologyMarks } from "@/components/technology-mark";
-import { getCompanySettings, getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
+import { getCompanySettings, getPageCopy, getServices } from "@/lib/content";
 import { homeHero, refreshDefaultHomeHero } from "@/lib/home-hero";
-import { getVisibleSocialLinks } from "@/lib/social";
+import { buildHomeJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getWebsiteSections } from "@/lib/website-settings";
 import { websiteSections } from "@/lib/website-sections";
 import "./capabilities.css";
@@ -23,13 +23,12 @@ const principles = [
   { id: "growth", visual: <><GitBranch size={29} strokeWidth={1.55} /><GitBranch className="engineering-branch-trace" size={29} strokeWidth={1.85} /></> },
 ];
 
-export function generateMetadata() { return getPublicMetadata("home"); }
+export function generateMetadata() { return buildPageMetadata("home"); }
 
 export default async function Home() {
-  const [services, savedPage, requestHeaders, sections, company] = await Promise.all([
+  const [services, savedPage, sections, company] = await Promise.all([
     getServices(),
     getPageCopy("home", homeHero),
-    headers(),
     getWebsiteSections(),
     getCompanySettings(),
   ]);
@@ -41,21 +40,11 @@ export default async function Home() {
     const item = sections.homeEngineering.items[index];
     return item.enabled ? [{ ...principle, ...item }] : [];
   });
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: company.name,
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://compylotechnologies.in",
-    email: company.email,
-    telephone: company.phone,
-    address: company.location,
-    sameAs: getVisibleSocialLinks(company).map((item) => item.url),
-  };
+  const structuredData = buildHomeJsonLd(company);
 
   return (
     <>
-      <script type="application/ld+json" nonce={requestHeaders.get("x-nonce") ?? undefined}
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+      <JsonLd data={structuredData} />
       <section className="launch-hero" aria-labelledby="launch-title">
         <div className="shell launch-grid">
           <div className="launch-copy">
