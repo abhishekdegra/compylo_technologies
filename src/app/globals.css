@@ -370,8 +370,9 @@ progress.comp-submit-progress {
 .site-footer .brand-copy small { color: #7f8998; }
 .footer-grid { position: relative; display: grid; grid-template-columns: 1.35fr .7fr .7fr 1.25fr; gap: 40px; padding-bottom: var(--section-space-sm); }
 .footer-brand > p { max-width: 290px; margin: 24px 0; color: #8f99a8; font-size: .85rem; }
-.social-link { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; color: #bdc5d0; }
-.social-link:hover { color: white; border-color: rgba(255,255,255,.35); }
+.social-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.social-link { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; color: #bdc5d0; transition: color .2s ease, border-color .2s ease, background .2s ease; }
+.social-link:hover { color: white; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.06); }
 .footer-label { margin: 5px 0 22px; color: white !important; font: 600 .74rem "Space Grotesk"; letter-spacing: .08em; text-transform: uppercase; }
 .footer-grid ul { margin: 0; padding: 0; list-style: none; }
 .footer-grid li { margin-bottom: 10px; }

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { FragmentScroll } from "@/components/fragment-scroll";
+import { SocialIcon } from "@/components/social-icon";
 import { getCompanySettings, getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
 import { visibleProjectPaths } from "@/lib/project-paths";
+import { getVisibleSocialLinks } from "@/lib/social";
 import { getWebsiteSections } from "@/lib/website-settings";
 
 const defaultMetadata: Metadata = { title: "Contact", description: "Talk to Compylo Technologies about your web, mobile, AI, cloud or digital product project." };
@@ -23,6 +25,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
   ]);
   const service = services.find(({ slug }) => slug === query.service);
   const goal = visibleProjectPaths(sections.servicesGuide).find(({ id }) => id === query.goal);
+  const socialLinks = getVisibleSocialLinks(company);
 
   return (
     <section className="studio-contact">
@@ -45,7 +48,20 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
           <li><a href={`mailto:${company.email}`}><Mail aria-hidden="true" /><span><small>Email us</small><strong>{company.email}</strong></span></a></li>
           <li><a href={`tel:${company.phoneHref}`}><Phone aria-hidden="true" /><span><small>Call us</small><strong>{company.phone}</strong></span></a></li>
           <li><div><MapPin aria-hidden="true" /><span><small>Based in</small><strong>{company.location}</strong></span></div></li>
-          {company.linkedin && <li><a href={company.linkedin} target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" /><span><small>Follow us</small><strong>LinkedIn</strong></span></a></li>}
+          {socialLinks.length > 0 && (
+            <li className="studio-social-item">
+              <div className="studio-social-card">
+                <small>Follow us</small>
+                <div className="studio-social-links">
+                  {socialLinks.map(({ platform, label, url }) => (
+                    <a key={platform} href={url} target="_blank" rel="noreferrer" aria-label={`Compylo on ${label}`} title={label}>
+                      <SocialIcon platform={platform} size={17} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </li>
+          )}
         </ul>}
       </div>
     </section>

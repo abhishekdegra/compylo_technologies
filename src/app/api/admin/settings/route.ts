@@ -14,8 +14,13 @@ export async function PUT(request: NextRequest) {
   const body = await readBody(request, "json");
   if (body instanceof Response) return body;
   const parsed = companySettingsSchema.safeParse(body.json);
-  if (!parsed.success) return NextResponse.json({ message: "Check the company details and enter a valid URL." }, { status: 400 });
-  const value = parsed.data;
+  if (!parsed.success) {
+    return NextResponse.json({ message: "Check the company details and ensure enabled social handles have valid URLs." }, { status: 400 });
+  }
+  const value = {
+    ...parsed.data,
+    linkedin: parsed.data.social.linkedin.url,
+  };
   await prisma.siteSetting.upsert({ where: { key: "company" }, update: { value }, create: { key: "company", value } });
   revalidateTag("cms", { expire: 0 });
   revalidateTag("cms-company", { expire: 0 });

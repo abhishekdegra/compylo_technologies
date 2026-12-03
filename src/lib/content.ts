@@ -11,6 +11,7 @@ import {
   type PublicTeamMember,
 } from "@/lib/fallback-data";
 import { company, websiteServiceTitle } from "@/lib/constants";
+import { normalizeSocialSettings } from "@/lib/social";
 import { safeImageUrl, safePublicUrl } from "@/lib/validators";
 
 const CMS_REVALIDATE_SECONDS = 300;
@@ -101,18 +102,33 @@ export async function getPublicMetadata(slug: string, fallback: Metadata = {}): 
   };
 }
 
+export type CompanySettings = typeof company;
+
+export function mergeCompanySettings(raw: unknown): CompanySettings {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return company;
+  const value = raw as Partial<CompanySettings>;
+  const phone = value.phone || company.phone;
+  const social = normalizeSocialSettings(value.social, value.linkedin, company.linkedin);
+  return {
+    ...company,
+    ...value,
+    phone,
+    phoneHref: phone.replace(/[^+\d]/g, ""),
+    showSocialLinks: typeof value.showSocialLinks === "boolean" ? value.showSocialLinks : company.showSocialLinks,
+    social,
+    linkedin: social.linkedin.enabled ? social.linkedin.url : "",
+  };
+}
+
 const readCompanySettings = unstable_cache(
-  async (): Promise<typeof company> => {
+  async (): Promise<CompanySettings> => {
     const setting = await prisma.siteSetting.findUnique({ where: { key: "company" } });
-    if (!setting?.value || typeof setting.value !== "object") return company;
-    const value = setting.value as Partial<typeof company>;
-    const phone = value.phone || company.phone;
-    return { ...company, ...value, phone, phoneHref: phone.replace(/[^+\d]/g, ""), linkedin: safePublicUrl(value.linkedin) || company.linkedin };
+    return mergeCompanySettings(setting?.value);
   },
   ["cms-company"],
   { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-company"] },
 );
 
-export const getCompanySettings = cache(function getCompanySettings(): Promise<typeof company> {
+export const getCompanySettings = cache(function getCompanySettings(): Promise<CompanySettings> {
   return safeQuery(() => readCompanySettings(), company);
 });

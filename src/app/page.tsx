@@ -11,6 +11,7 @@ import { ServiceShowcase } from "@/components/service-showcase";
 import { TechnologyMark, technologyMarks } from "@/components/technology-mark";
 import { getCompanySettings, getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
 import { homeHero, refreshDefaultHomeHero } from "@/lib/home-hero";
+import { getVisibleSocialLinks } from "@/lib/social";
 import { getWebsiteSections } from "@/lib/website-settings";
 import { websiteSections } from "@/lib/website-sections";
 import "./capabilities.css";
@@ -48,7 +49,7 @@ export default async function Home() {
     email: company.email,
     telephone: company.phone,
     address: company.location,
-    sameAs: [company.linkedin],
+    sameAs: getVisibleSocialLinks(company).map((item) => item.url),
   };
 
   return (

@@ -23,12 +23,30 @@ export function safeImageUrl(value: unknown) {
   return url.hostname === "images.unsplash.com" || url.hostname.endsWith(".linkedin.com") ? result : null;
 }
 
+const optionalSafeUrl = z.string().trim().max(500).refine((value) => !value || Boolean(safePublicUrl(value)));
+
+const socialEntrySchema = z.strictObject({
+  enabled: z.boolean(),
+  url: optionalSafeUrl,
+}).refine((entry) => !entry.enabled || Boolean(entry.url), {
+  message: "Enabled social handles must include a valid URL.",
+});
+
 export const companySettingsSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   email: z.email().max(160),
   phone,
   location: z.string().trim().min(1).max(160),
-  linkedin: z.string().trim().max(500).refine((value) => !value || Boolean(safePublicUrl(value))),
+  linkedin: optionalSafeUrl.optional().default(""),
+  showSocialLinks: z.boolean().default(true),
+  social: z.strictObject({
+    linkedin: socialEntrySchema,
+    instagram: socialEntrySchema,
+    facebook: socialEntrySchema,
+    twitter: socialEntrySchema,
+    youtube: socialEntrySchema,
+    github: socialEntrySchema,
+  }),
 });
 
 export const loginSchema = z.object({

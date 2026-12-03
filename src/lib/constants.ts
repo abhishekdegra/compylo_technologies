@@ -1,3 +1,7 @@
+import { createDefaultSocial } from "@/lib/social";
+
+const defaultLinkedin = "https://www.linkedin.com/company/compylo-technologies/";
+
 export const company = {
   name: "Compylo Technologies",
   shortName: "Compylo",
@@ -5,7 +9,9 @@ export const company = {
   phone: "+91 95213 99708",
   phoneHref: "+919521399708",
   location: "Jaipur, Rajasthan, India",
-  linkedin: "https://www.linkedin.com/company/compylo-technologies/",
+  linkedin: defaultLinkedin,
+  showSocialLinks: true,
+  social: createDefaultSocial(defaultLinkedin),
   founded: "2026",
 };
 
