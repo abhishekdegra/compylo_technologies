@@ -85,7 +85,7 @@ const readPageCopy = unstable_cache(
   { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-pages"] },
 );
 
-const getSavedPageCopy = cache((slug: string) =>
+export const getSavedPageCopy = cache((slug: string) =>
   safeQuery(() => readPageCopy(slug), null),
 );
 
