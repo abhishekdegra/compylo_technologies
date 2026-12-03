@@ -1,30 +1,35 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CTA } from "@/components/cta";
 import { AmbientMotion } from "@/components/ambient-motion";
+import { JsonLd } from "@/components/json-ld";
 import { ProjectPathPicker } from "@/components/project-path-picker";
 import { ServiceExplorer } from "@/components/service-explorer";
 import { ServiceIcon } from "@/components/service-icon";
-import { getPageCopy, getPublicMetadata, getServices } from "@/lib/content";
+import { getPageCopy, getServices } from "@/lib/content";
+import { buildPageMetadata, buildServiceEntity, getInnerPageJsonLd } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/site";
 import { getWebsiteSections } from "@/lib/website-settings";
 import { visibleProjectPaths } from "@/lib/project-paths";
 import { getServicePresentation } from "@/lib/service-presentation";
 import { enabledWorkExample } from "@/lib/work-examples";
 import styles from "./services.module.css";
 
-const defaultMetadata: Metadata = { title: "Services", description: "Website design and development, mobile applications, AI automation, cloud, product design and digital growth from Compylo Technologies." };
-
 export function generateMetadata() {
-  return getPublicMetadata("services", defaultMetadata);
+  return buildPageMetadata("services");
 }
 
 export default async function ServicesPage() {
   const [services, page, sections] = await Promise.all([getServices(), getPageCopy("services", { slug: "services", eyebrow: "Capabilities", headline: "A complete product team,", accent: "without the handoffs.", description: "Strategy, product design, software engineering and growth expertise—joined from day one, shaped around the outcome you need." }), getWebsiteSections()]);
   const showCatalogue = sections.servicesCatalogue.enabled && services.length > 0;
   const paths = visibleProjectPaths(sections.servicesGuide);
+  const structuredData = await getInnerPageJsonLd({
+    crumbs: [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }],
+    extraEntities: services.map((service) => buildServiceEntity(service, absoluteUrl(`/services/${service.slug}`))),
+  });
 
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className={styles.hero} aria-labelledby="services-title" data-ambient-motion>
         <div className={`shell ${styles.heroGrid}`} data-explorer={showCatalogue}>
           <div className={styles.heroCopy}>
@@ -60,7 +65,7 @@ export default async function ServicesPage() {
                   <article key={service.id} id={service.slug} className={styles.serviceCard} data-tone={tone} data-ambient-motion>
                     <div className={styles.serviceArt} aria-hidden="true"><ServiceIcon name={service.icon} size={39} /></div>
                     <div className={styles.cardCopy}>
-                      <h3>{service.title}</h3>
+                      <h3><Link href={`/services/${service.slug}`}>{service.title}</Link></h3>
                       <p>{fit ? service.summary : service.description}</p>
                       {fit && <dl className={styles.serviceFit}>
                         <div><dt>Good fit for</dt><dd>{fit.audience}</dd></div>
@@ -79,7 +84,8 @@ export default async function ServicesPage() {
                           aria-label={`Discuss ${service.title}`}>Discuss this service</Link>
                         {example && <Link href={`/work?concept=${example}#work-concepts`} className={styles.exampleLink}
                           aria-label={`See an interactive example for ${service.title}`}>See an example</Link>}
-                        {handoverExample && <Link href="/about#sample-handover" className={styles.exampleLink}>See a handover sample</Link>}
+                        {handoverExample && <Link href="/about#sample-handover" className={styles.exampleLink}
+                          aria-label={`See a handover sample for ${service.title}`}>See a handover sample</Link>}
                       </div>
                     </div>
                   </article>

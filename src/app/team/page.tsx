@@ -1,27 +1,32 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CodeXml, Linkedin, PenTool, UsersRound } from "lucide-react";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { CTA } from "@/components/cta";
-import { getPageCopy, getPublicMetadata, getTeam } from "@/lib/content";
+import { getPageCopy, getTeam } from "@/lib/content";
+import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
 import { getWebsiteSections } from "@/lib/website-settings";
 
-const defaultMetadata: Metadata = { title: "Team", description: "The engineers, designers and strategists behind Compylo Technologies." };
-
 export function generateMetadata() {
-  return getPublicMetadata("team", defaultMetadata);
+  return buildPageMetadata("team");
 }
 export const dynamic = "force-dynamic";
 
 const disciplineIcons = [PenTool, CodeXml, UsersRound];
 
 export default async function TeamPage() {
-  const [team, page, sections] = await Promise.all([getTeam(), getPageCopy("team", { slug: "team", eyebrow: "The people", headline: "Small team.", accent: "Serious capability.", description: "Senior engineers, AI specialists, product designers and digital strategists working as one connected team." }), getWebsiteSections()]);
+  const [team, page, sections, structuredData] = await Promise.all([
+    getTeam(),
+    getPageCopy("team", { slug: "team", eyebrow: "The people", headline: "Small team.", accent: "Serious capability.", description: "Senior engineers, AI specialists, product designers and digital strategists working as one connected team." }),
+    getWebsiteSections(),
+    getInnerPageJsonLd({ crumbs: [{ name: "Home", path: "/" }, { name: "Team", path: "/team" }] }),
+  ]);
   return (
     <>
+      <JsonLd data={structuredData} />
       <PageHero theme="team" eyebrow={page.eyebrow} title={<>{page.headline} {page.accent && <span className="text-accent">{page.accent}</span>}</>}
-        actions={<>{sections.teamDisciplines.enabled && <a href="#team-disciplines" className="button">See how the team works</a>}<Link href="/careers" className="button button-secondary">Join the team</Link></>}
+        actions={<>{sections.teamDisciplines.enabled && <a href="#team-disciplines" className="button">See how the team works</a>}<Link href="/careers" className="button button-secondary" aria-label="Join the Compylo Technologies team and view open roles">Join the team</Link></>}
         aside={(
           <div className="team-diagram" aria-hidden="true">
             <span><PenTool /></span><span><CodeXml /></span><span><UsersRound /></span>
@@ -36,11 +41,11 @@ export default async function TeamPage() {
             <div className="team-grid studio-team">
               {team.map((member) => (
                 <article className="team-card" key={member.id}>
-                  <div className="team-photo">{member.imageUrl ? <Image src={member.imageUrl} alt="" width={700} height={700} sizes="(max-width: 600px) 100vw, 33vw" /> : <div className="team-initials" aria-hidden="true">{member.name.trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</div>}</div>
+                  <div className="team-photo">{member.imageUrl ? <Image src={member.imageUrl} alt={`${member.name}, ${member.role}`} width={700} height={700} sizes="(max-width: 600px) 100vw, 33vw" /> : <div className="team-initials" aria-hidden="true">{member.name.trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</div>}</div>
                   <div className="team-copy">
                     <p className="studio-kicker">{member.role}</p><h3>{member.name}</h3><p>{member.bio}</p>
                     <ul className="studio-tags">{member.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-                    {member.linkedinUrl && <a className="text-link" href={member.linkedinUrl} target="_blank" rel="noreferrer"><Linkedin size={16} aria-hidden="true" /> LinkedIn</a>}
+                    {member.linkedinUrl && <a className="text-link" href={member.linkedinUrl} target="_blank" rel="noreferrer" aria-label={`${member.name} on LinkedIn`}><Linkedin size={16} aria-hidden="true" /> LinkedIn</a>}
                   </div>
                 </article>
               ))}
