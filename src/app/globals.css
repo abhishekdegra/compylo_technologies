@@ -257,7 +257,6 @@ progress.comp-spinner {
 progress.comp-spinner::-webkit-progress-bar { display: none; background: none; }
 progress.comp-spinner::-webkit-progress-value { display: none; background: none; }
 progress.comp-spinner::-moz-progress-bar { display: none; background: none; }
-progress.comp-spinner::slider-fill { display: none; background: none; }
 
 @supports (background-clip: border-area) {
   progress.comp-spinner {
