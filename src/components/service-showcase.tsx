@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Plus, Sparkles, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { ArrowUpRight, Check, Pause, Play, Sparkles, X } from "lucide-react";
+import { type CSSProperties, type PointerEvent, useRef, useState } from "react";
 import { ContactForm } from "@/components/contact-form";
 import { ServiceIcon } from "@/components/service-icon";
 import { CapabilityArtwork } from "@/components/capability-artwork";
@@ -12,6 +12,7 @@ type ShowcaseService = Pick<PublicService, "id" | "title" | "slug" | "eyebrow" |
 
 export function ServiceShowcase({ services, showDetailsLink = true }: { services: ShowcaseService[]; showDetailsLink?: boolean }) {
   const [selected, setSelected] = useState<ShowcaseService | null>(null);
+  const [paused, setPaused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -25,35 +26,85 @@ export function ServiceShowcase({ services, showDetailsLink = true }: { services
     dialog.current?.close();
   }
 
+  function trackSpotlight(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    event.currentTarget.style.setProperty("--mx", `${x.toFixed(1)}%`);
+    event.currentTarget.style.setProperty("--my", `${y.toFixed(1)}%`);
+    event.currentTarget.style.setProperty("--rx", `${(((y - 50) / 50) * -2.2).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty("--ry", `${(((x - 50) / 50) * 2.2).toFixed(2)}deg`);
+  }
+
+  function resetSpotlight(event: PointerEvent<HTMLButtonElement>) {
+    event.currentTarget.style.removeProperty("--rx");
+    event.currentTarget.style.removeProperty("--ry");
+  }
+
   return (
     <>
-      <div className="capability-grid">
-        {services.map((service, index) => (
-          <div key={service.id} className={`capability-slot${index < 2 ? " capability-feature-slot" : ""}`} data-ambient-motion>
-            {/* Browser form helpers may add attributes before this control hydrates. */}
-            <button
-              type="button"
-              data-accent={service.accent}
-              className={`capability-card${index < 2 ? " capability-feature" : ""}`}
-              onClick={(event) => openService(service, event.currentTarget)}
-              aria-label={`Start a project for ${service.title}`}
-              aria-describedby={`capability-summary-${service.id}`}
-              aria-haspopup="dialog"
-              suppressHydrationWarning
-            >
-              <CapabilityArtwork slug={service.slug} icon={service.icon} />
-              <span className="capability-copy">
-                {service.eyebrow && <small>{service.eyebrow}</small>}
-                <strong>{service.title}</strong>
-                <span id={`capability-summary-${service.id}`}>{service.summary}</span>
-              </span>
-              <span className="capability-action">
-                Start a project
-                <span aria-hidden="true"><Plus size={17} /></span>
-              </span>
-            </button>
-          </div>
-        ))}
+      <div className="capability-showcase" data-motion-paused={paused || undefined}>
+        <div className="capability-controls">
+          <button
+            type="button"
+            className="capability-motion-toggle"
+            aria-label={paused ? "Play capability card animations" : "Pause capability card animations"}
+            onClick={() => setPaused((value) => !value)}
+            suppressHydrationWarning
+          >
+            {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+            <span>{paused ? "Play motion" : "Pause motion"}</span>
+          </button>
+        </div>
+
+        <div className="capability-grid">
+          {services.map((service, index) => {
+            const isFeature = index < 2;
+            const visibleTags = service.capabilities.slice(0, isFeature ? 3 : 2);
+            return (
+              <div
+                key={service.id}
+                className={`capability-slot${isFeature ? " capability-feature-slot" : ""}`}
+                style={{ "--card-index": index } as CSSProperties}
+                data-ambient-motion
+              >
+                {/* Browser form helpers may add attributes before this control hydrates. */}
+                <button
+                  type="button"
+                  data-accent={service.accent}
+                  className={`capability-card${isFeature ? " capability-feature" : ""}`}
+                  onClick={(event) => openService(service, event.currentTarget)}
+                  onPointerMove={trackSpotlight}
+                  onPointerLeave={resetSpotlight}
+                  aria-label={`Start a project for ${service.title}`}
+                  aria-describedby={`capability-summary-${service.id}`}
+                  aria-haspopup="dialog"
+                  suppressHydrationWarning
+                >
+                  <span className="capability-spotlight" aria-hidden="true" />
+                  <CapabilityArtwork slug={service.slug} icon={service.icon} />
+                  <span className="capability-copy">
+                    {service.eyebrow && <small>{service.eyebrow}</small>}
+                    <strong>{service.title}</strong>
+                    <span id={`capability-summary-${service.id}`}>{service.summary}</span>
+                    {visibleTags.length > 0 && (
+                      <span className="capability-chips" aria-hidden="true">
+                        {visibleTags.map((item) => (
+                          <span key={item}>{item}</span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                  <span className="capability-action">
+                    <span>Start a project</span>
+                    <span className="capability-action-orb" aria-hidden="true"><ArrowUpRight size={16} /></span>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <dialog
