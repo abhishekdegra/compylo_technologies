@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import { isSameOrigin, readBody } from "@/lib/security";
@@ -27,6 +28,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const value = parsed.data;
   try {
     await prisma.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
+    revalidateTag("cms", { expire: 0 });
+    revalidateTag("cms-website", { expire: 0 });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ message: "The section could not be saved. Try again." }, { status: 503 });

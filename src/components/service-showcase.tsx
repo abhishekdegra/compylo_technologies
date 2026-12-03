@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Check, Pause, Play, Sparkles, X } from "lucide-react";
-import { type CSSProperties, type PointerEvent, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { ContactForm } from "@/components/contact-form";
 import { ServiceIcon } from "@/components/service-icon";
 import { CapabilityArtwork } from "@/components/capability-artwork";
@@ -15,6 +15,12 @@ export function ServiceShowcase({ services, showDetailsLink = true }: { services
   const [paused, setPaused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const pointerFrame = useRef(0);
+  const pendingPointer = useRef<{ element: HTMLButtonElement; x: number; y: number } | null>(null);
+
+  useEffect(() => () => {
+    if (pointerFrame.current) window.cancelAnimationFrame(pointerFrame.current);
+  }, []);
 
   function openService(service: ShowcaseService, button: HTMLButtonElement) {
     trigger.current = button;
@@ -28,16 +34,31 @@ export function ServiceShowcase({ services, showDetailsLink = true }: { services
 
   function trackSpotlight(event: PointerEvent<HTMLButtonElement>) {
     if (event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    event.currentTarget.style.setProperty("--mx", `${x.toFixed(1)}%`);
-    event.currentTarget.style.setProperty("--my", `${y.toFixed(1)}%`);
-    event.currentTarget.style.setProperty("--rx", `${(((y - 50) / 50) * -2.2).toFixed(2)}deg`);
-    event.currentTarget.style.setProperty("--ry", `${(((x - 50) / 50) * 2.2).toFixed(2)}deg`);
+    pendingPointer.current = { element: event.currentTarget, x: event.clientX, y: event.clientY };
+    if (pointerFrame.current) return;
+    pointerFrame.current = window.requestAnimationFrame(() => {
+      pointerFrame.current = 0;
+      const sample = pendingPointer.current;
+      if (!sample || !sample.element.isConnected) return;
+      const rect = sample.element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = ((sample.x - rect.left) / rect.width) * 100;
+      const y = ((sample.y - rect.top) / rect.height) * 100;
+      sample.element.style.setProperty("--mx", `${x.toFixed(1)}%`);
+      sample.element.style.setProperty("--my", `${y.toFixed(1)}%`);
+      sample.element.style.setProperty("--rx", `${(((y - 50) / 50) * -2.2).toFixed(2)}deg`);
+      sample.element.style.setProperty("--ry", `${(((x - 50) / 50) * 2.2).toFixed(2)}deg`);
+    });
   }
 
   function resetSpotlight(event: PointerEvent<HTMLButtonElement>) {
+    if (pendingPointer.current?.element === event.currentTarget) {
+      pendingPointer.current = null;
+      if (pointerFrame.current) {
+        window.cancelAnimationFrame(pointerFrame.current);
+        pointerFrame.current = 0;
+      }
+    }
     event.currentTarget.style.removeProperty("--rx");
     event.currentTarget.style.removeProperty("--ry");
   }

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import {
@@ -12,6 +13,8 @@ import {
 import { company, websiteServiceTitle } from "@/lib/constants";
 import { safeImageUrl, safePublicUrl } from "@/lib/validators";
 
+const CMS_REVALIDATE_SECONDS = 300;
+
 async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
   if (!databaseEnabled()) return fallback;
   try {
@@ -22,47 +25,67 @@ async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
+const readServices = unstable_cache(
+  async (): Promise<PublicService[]> => {
+    const services = await prisma.service.findMany({ where: { published: true }, orderBy: { order: "asc" } });
+    return services.map((service) =>
+      service.slug === "web-engineering" && service.title === "Web Engineering"
+        ? { ...service, title: websiteServiceTitle }
+        : service,
+    );
+  },
+  ["cms-services"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-services"] },
+);
+
 export const getServices = cache(function getServices(): Promise<PublicService[]> {
-  return safeQuery(
-    async () => {
-      const services = await prisma.service.findMany({ where: { published: true }, orderBy: { order: "asc" } });
-      return services.map((service) =>
-        service.slug === "web-engineering" && service.title === "Web Engineering"
-          ? { ...service, title: websiteServiceTitle }
-          : service,
-      );
-    },
-    fallbackServices,
-  );
+  return safeQuery(() => readServices(), fallbackServices);
 });
 
-export function getJobs(): Promise<PublicJob[]> {
-  return safeQuery(
-    () => prisma.job.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } }),
-    fallbackJobs,
-  );
-}
+const readJobs = unstable_cache(
+  () => prisma.job.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } }),
+  ["cms-jobs"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-jobs"] },
+);
 
-export function getProjects(): Promise<PublicProject[]> {
-  return safeQuery(
-    async () => (await prisma.project.findMany({ where: { published: true }, orderBy: [{ featured: "desc" }, { order: "asc" }] }))
+export const getJobs = cache(function getJobs(): Promise<PublicJob[]> {
+  return safeQuery(() => readJobs(), fallbackJobs);
+});
+
+const readProjects = unstable_cache(
+  async (): Promise<PublicProject[]> =>
+    (await prisma.project.findMany({ where: { published: true }, orderBy: [{ featured: "desc" }, { order: "asc" }] }))
       .map((project) => ({ ...project, imageUrl: safeImageUrl(project.imageUrl), projectUrl: safePublicUrl(project.projectUrl) })),
-    [],
-  );
-}
+  ["cms-projects"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-projects"] },
+);
 
-export function getTeam(): Promise<PublicTeamMember[]> {
-  return safeQuery(
-    async () => (await prisma.teamMember.findMany({ where: { published: true }, orderBy: { order: "asc" } }))
+export const getProjects = cache(function getProjects(): Promise<PublicProject[]> {
+  return safeQuery(() => readProjects(), []);
+});
+
+const readTeam = unstable_cache(
+  async (): Promise<PublicTeamMember[]> =>
+    (await prisma.teamMember.findMany({ where: { published: true }, orderBy: { order: "asc" } }))
       .map((member) => ({ ...member, imageUrl: safeImageUrl(member.imageUrl), linkedinUrl: safePublicUrl(member.linkedinUrl) })),
-    [],
-  );
-}
+  ["cms-team"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-team"] },
+);
+
+export const getTeam = cache(function getTeam(): Promise<PublicTeamMember[]> {
+  return safeQuery(() => readTeam(), []);
+});
 
 export type PageCopy = { slug: string; eyebrow: string; headline: string; accent: string | null; description: string; seoTitle?: string | null; seoDescription?: string | null };
 
+const readPageCopy = unstable_cache(
+  (slug: string) => prisma.pageContent.findUnique({ where: { slug } }),
+  ["cms-pages"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-pages"] },
+);
+
 const getSavedPageCopy = cache((slug: string) =>
-  safeQuery(() => prisma.pageContent.findUnique({ where: { slug } }), null),
+  safeQuery(() => readPageCopy(slug), null),
 );
 
 export async function getPageCopy(slug: string, fallback: PageCopy): Promise<PageCopy> {
@@ -78,15 +101,18 @@ export async function getPublicMetadata(slug: string, fallback: Metadata = {}): 
   };
 }
 
+const readCompanySettings = unstable_cache(
+  async (): Promise<typeof company> => {
+    const setting = await prisma.siteSetting.findUnique({ where: { key: "company" } });
+    if (!setting?.value || typeof setting.value !== "object") return company;
+    const value = setting.value as Partial<typeof company>;
+    const phone = value.phone || company.phone;
+    return { ...company, ...value, phone, phoneHref: phone.replace(/[^+\d]/g, ""), linkedin: safePublicUrl(value.linkedin) || company.linkedin };
+  },
+  ["cms-company"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-company"] },
+);
+
 export const getCompanySettings = cache(function getCompanySettings(): Promise<typeof company> {
-  return safeQuery(
-    async () => {
-      const setting = await prisma.siteSetting.findUnique({ where: { key: "company" } });
-      if (!setting?.value || typeof setting.value !== "object") return company;
-      const value = setting.value as Partial<typeof company>;
-      const phone = value.phone || company.phone;
-      return { ...company, ...value, phone, phoneHref: phone.replace(/[^+\d]/g, ""), linkedin: safePublicUrl(value.linkedin) || company.linkedin };
-    },
-    company,
-  );
+  return safeQuery(() => readCompanySettings(), company);
 });

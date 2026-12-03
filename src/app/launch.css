@@ -547,6 +547,7 @@ progress.route-loading-progress:indeterminate {
   position: relative;
   aspect-ratio: 1.10;
   isolation: isolate;
+  contain: layout style paint;
   border-radius: clamp(24px,4vw,44px);
   border: 1px solid rgba(140,186,230,.57);
   overflow: hidden;
@@ -1115,3 +1116,8 @@ progress.route-loading-progress:indeterminate {
 
 [data-ambient-motion]:not([data-in-view]) :is(.orbit-marks li,.lucide-gauge > path:first-child,.engineering-ridge-signal path,.engineering-branch-trace path),
 .engineering-grid:not([data-in-view]) .engineering-principles::after { animation-play-state: paused; }
+
+.engineering-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 45rem;
+}

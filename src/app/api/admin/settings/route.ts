@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import { isSameOrigin, readBody } from "@/lib/security";
@@ -16,5 +17,7 @@ export async function PUT(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ message: "Check the company details and enter a valid URL." }, { status: 400 });
   const value = parsed.data;
   await prisma.siteSetting.upsert({ where: { key: "company" }, update: { value }, create: { key: "company", value } });
+  revalidateTag("cms", { expire: 0 });
+  revalidateTag("cms-company", { expire: 0 });
   return NextResponse.json({ ok: true });
 }

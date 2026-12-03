@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import { navItems } from "@/lib/constants";
@@ -9,10 +10,13 @@ export const websiteSectionPrefix = "website-section:";
 const item = { enabled: z.boolean(), title: z.string().trim().max(180), text: z.string().trim().max(1000) };
 export const websiteSectionSchema = z.strictObject({ ...item, items: z.array(z.strictObject(item)).max(12) });
 
-export const getWebsiteSections = cache(async (): Promise<WebsiteSections> => {
-  const sections = Object.fromEntries(websiteSectionKeys.map((key) => [key, sectionDefaults(key)])) as WebsiteSections;
-  if (!databaseEnabled()) return sections;
-  try {
+function defaultWebsiteSections(): WebsiteSections {
+  return Object.fromEntries(websiteSectionKeys.map((key) => [key, sectionDefaults(key)])) as WebsiteSections;
+}
+
+const readWebsiteSections = unstable_cache(
+  async (): Promise<WebsiteSections> => {
+    const sections = defaultWebsiteSections();
     const saved = await prisma.siteSetting.findMany({ where: { key: { startsWith: websiteSectionPrefix } } });
     for (const row of saved) {
       const key = row.key.slice(websiteSectionPrefix.length);
@@ -31,10 +35,20 @@ export const getWebsiteSections = cache(async (): Promise<WebsiteSections> => {
         }),
       };
     }
+    return sections;
+  },
+  ["cms-website"],
+  { revalidate: 300, tags: ["cms", "cms-website"] },
+);
+
+export const getWebsiteSections = cache(async (): Promise<WebsiteSections> => {
+  if (!databaseEnabled()) return defaultWebsiteSections();
+  try {
+    return await readWebsiteSections();
   } catch {
     console.warn("Website section settings are unavailable. Using defaults.");
+    return defaultWebsiteSections();
   }
-  return sections;
 });
 
 export function websiteSectionKey(key: WebsiteSectionKey) {

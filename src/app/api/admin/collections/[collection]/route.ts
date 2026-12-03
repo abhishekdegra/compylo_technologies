@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import { cleanText, isSameOrigin, readBody } from "@/lib/security";
@@ -92,12 +93,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   return NextResponse.json({ items: await read(collection) });
 }
 
+function invalidateCollectionCache(collection: string) {
+  revalidateTag("cms", { expire: 0 });
+  revalidateTag(`cms-${collection}`, { expire: 0 });
+}
+
 export async function POST(request: NextRequest, { params }: { params: Promise<{ collection: string }> }) {
   const { collection } = await params; const denied = await guard(request, collection, true); if (denied) return denied;
   const input = await readBody(request, "json");
   if (input instanceof Response) return input;
   const body = input.json as { data?: unknown } | null;
-  try { return NextResponse.json({ item: await create(collection, normalize(collection, body?.data)) }, { status: 201 }); }
+  try {
+    const item = await create(collection, normalize(collection, body?.data));
+    invalidateCollectionCache(collection);
+    return NextResponse.json({ item }, { status: 201 });
+  }
   catch { return NextResponse.json({ message: "Could not create item. Check required fields, URLs and unique URL slug." }, { status: 400 }); }
 }
 
@@ -108,13 +118,21 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const body = input.json as { id?: unknown; data?: unknown } | null;
   const id = cleanText(body?.id, 50);
   if (!id) return NextResponse.json({ message: "Missing item id." }, { status: 400 });
-  try { return NextResponse.json({ item: await update(collection, id, normalize(collection, body?.data)) }); }
+  try {
+    const item = await update(collection, id, normalize(collection, body?.data));
+    invalidateCollectionCache(collection);
+    return NextResponse.json({ item });
+  }
   catch { return NextResponse.json({ message: "Could not save item. Check required fields, URLs and unique URL slug." }, { status: 400 }); }
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ collection: string }> }) {
   const { collection } = await params; const denied = await guard(request, collection, true, true); if (denied) return denied;
   const id = cleanText(request.nextUrl.searchParams.get("id"), 50); if (!id) return NextResponse.json({ message: "Missing item id." }, { status: 400 });
-  try { await remove(collection, id); return NextResponse.json({ ok: true }); }
+  try {
+    await remove(collection, id);
+    invalidateCollectionCache(collection);
+    return NextResponse.json({ ok: true });
+  }
   catch { return NextResponse.json({ message: "Could not delete item." }, { status: 400 }); }
 }

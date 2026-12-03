@@ -1,5 +1,7 @@
 .section {
   scroll-margin-top: var(--header-scroll-offset);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 27.5rem;
   background: radial-gradient(ellipse at 79% 80%, #eaf6ff, transparent 58%);
 }
 
