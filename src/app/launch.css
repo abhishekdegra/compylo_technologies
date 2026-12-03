@@ -112,7 +112,7 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 70svh;
+  min-height: 100svh;
   padding-block: clamp(120px, 14svh, 170px) 72px;
   overflow: hidden;
   background:

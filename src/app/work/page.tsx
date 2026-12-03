@@ -40,13 +40,13 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
             <div className={styles.actions}>
               {showWork && <a href={featured ? "#work-examples" : `#${conceptId}`} className="button">Explore {featured ? "projects" : "the concepts"}</a>}
               <Link href="/contact#project-brief" className={`button${showWork ? " button-secondary" : ""}`}
-                aria-label="Start a software project with Compylo Technologies">Start a project</Link>
+                aria-label="Start a project with Compylo Technologies">Start a project</Link>
             </div>
           </div>
           {featured ? (
             <a href="#work-examples" className={styles.featured}>
               <div className={styles.featuredVisual}>
-                {featured.imageUrl ? <Image src={featured.imageUrl} alt={`${featured.title} (${featured.industry}) project preview`} fill sizes="(max-width: 800px) 90vw, 600px" /> : <PanelsTopLeft size={64} strokeWidth={1.2} aria-hidden="true" />}
+                {featured.imageUrl ? <Image src={featured.imageUrl} alt={`${featured.title} (${featured.industry}) project preview`} fill sizes="(max-width: 800px) 90vw, 600px" preload /> : <PanelsTopLeft size={64} strokeWidth={1.2} aria-hidden="true" />}
               </div>
               <div><span>{featured.industry}</span><strong>{featured.title}</strong></div>
             </a>
@@ -61,7 +61,7 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
               {projects.map((project) => (
                 <article className="project-card" key={project.id} data-featured={project.featured}>
                   <div className={`project-visual ${styles.projectImage}`}>
-                    {project.imageUrl ? <Image src={project.imageUrl} alt={`${project.title} (${project.industry}) project preview`} width={1000} height={700} sizes="(max-width: 600px) 100vw, 50vw" /> :
+                    {project.imageUrl ? <Image src={project.imageUrl} alt={`${project.title} (${project.industry}) project preview`} width={1000} height={600} sizes="(max-width: 600px) 100vw, 50vw" /> :
                       <div className="project-placeholder" aria-hidden="true"><PanelsTopLeft size={56} strokeWidth={1.3} /></div>}
                   </div>
                   <div className="project-copy">

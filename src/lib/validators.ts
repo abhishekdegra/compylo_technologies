@@ -15,8 +15,17 @@ export function safePublicUrl(value: unknown) {
   }
 }
 
+const safeWorkImagePath = /^\/work\/[a-z0-9][a-z0-9/_-]*\.(?:webp|png|jpg)$/i;
+
 export function safeImageUrl(value: unknown) {
-  const result = safePublicUrl(value);
+  if (typeof value !== "string" || !value) return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  if (trimmed.startsWith("/work/")) {
+    if (trimmed.includes("..") || trimmed.includes("//")) return null;
+    return safeWorkImagePath.test(trimmed) ? trimmed : null;
+  }
+  const result = safePublicUrl(trimmed);
   if (!result) return null;
   const url = new URL(result);
   if (url.protocol !== "https:" || url.port || url.hash) return null;
