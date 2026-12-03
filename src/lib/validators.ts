@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { appointmentWindows } from "./booking";
+import {
+  MAX_SOCIAL_LABEL_LENGTH,
+  normalizeAndValidateSocialUrl,
+  socialPlatforms,
+  type SocialPlatform,
+} from "./social";
 
 const phone = z.string().trim().max(20).regex(/^\+?[\d() -]+$/)
   .refine((value) => /^\d{7,15}$/.test(value.replace(/\D/g, "")));
@@ -34,29 +40,56 @@ export function safeImageUrl(value: unknown) {
 
 const optionalSafeUrl = z.string().trim().max(500).refine((value) => !value || Boolean(safePublicUrl(value)));
 
-const socialEntrySchema = z.strictObject({
-  enabled: z.boolean(),
-  url: optionalSafeUrl,
-}).refine((entry) => !entry.enabled || Boolean(entry.url), {
-  message: "Enabled social handles must include a valid URL.",
-});
-
 export const companySettingsSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   email: z.email().max(160),
   phone,
   location: z.string().trim().min(1).max(160),
   linkedin: optionalSafeUrl.optional().default(""),
-  showSocialLinks: z.boolean().default(true),
-  social: z.strictObject({
-    linkedin: socialEntrySchema,
-    instagram: socialEntrySchema,
-    facebook: socialEntrySchema,
-    twitter: socialEntrySchema,
-    youtube: socialEntrySchema,
-    github: socialEntrySchema,
-  }),
 });
+
+const socialPayloadSchema = z.strictObject({
+  platform: z.enum(socialPlatforms),
+  label: z.string().trim().min(1, "Label is required.").max(MAX_SOCIAL_LABEL_LENGTH, `Label must be at most ${MAX_SOCIAL_LABEL_LENGTH} characters.`),
+  url: z.string().trim().min(1, "Profile URL is required."),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).max(1000).optional(),
+});
+
+export function validateSocialLinkInput(raw: unknown):
+  | {
+      ok: true;
+      data: {
+        platform: SocialPlatform;
+        label: string;
+        url: string;
+        isActive: boolean;
+        sortOrder?: number;
+      };
+    }
+  | { ok: false; message: string } {
+  const parsed = socialPayloadSchema.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message || "Check the platform, label, and URL.",
+    };
+  }
+  const normalizedUrl = normalizeAndValidateSocialUrl(parsed.data.platform, parsed.data.url);
+  if (!normalizedUrl.ok) {
+    return { ok: false, message: normalizedUrl.error };
+  }
+  return {
+    ok: true,
+    data: {
+      platform: parsed.data.platform,
+      label: parsed.data.label.replace(/\s+/g, " "),
+      url: normalizedUrl.url,
+      isActive: parsed.data.isActive,
+      sortOrder: parsed.data.sortOrder,
+    },
+  };
+}
 
 export const loginSchema = z.object({
   identity: z.string().trim().min(3).max(120),

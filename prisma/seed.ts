@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { websiteServiceTitle } from "../src/lib/constants";
 import { homeHero } from "../src/lib/home-hero";
+import { defaultSocialSeeds, normalizeAndValidateSocialUrl } from "../src/lib/social";
 
 const prisma = new PrismaClient();
 
@@ -124,7 +125,7 @@ async function main() {
     });
   }
 
-  await prisma.siteSetting.upsert({
+  const companySetting = await prisma.siteSetting.upsert({
     where: { key: "company" },
     update: {},
     create: {
@@ -138,6 +139,20 @@ async function main() {
       },
     },
   });
+
+  if ((await prisma.socialLink.count()) === 0) {
+    const rawCompany =
+      companySetting.value && typeof companySetting.value === "object" && !Array.isArray(companySetting.value)
+        ? (companySetting.value as Record<string, unknown>)
+        : {};
+    const validLinkedin = normalizeAndValidateSocialUrl("linkedin", rawCompany.linkedin);
+    await prisma.socialLink.createMany({
+      data: defaultSocialSeeds.map((item) =>
+        item.platform === "linkedin" && validLinkedin.ok ? { ...item, url: validLinkedin.url } : item,
+      ),
+      skipDuplicates: true,
+    });
+  }
 
   const pages = [
     [homeHero.slug, homeHero.eyebrow, homeHero.headline, homeHero.accent, homeHero.description],

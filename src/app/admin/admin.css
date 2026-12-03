@@ -659,6 +659,97 @@
   color: #b42318;
 }
 
+/* Social Links Manager */
+.admin-edit-form select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid #cbd8e6;
+  border-radius: 9px;
+  background: #fbfcfd;
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: max(1rem, 0.96em);
+}
+.admin-edit-form select:focus {
+  outline: 0;
+  border-color: rgba(13, 103, 177, 0.45);
+  box-shadow: 0 0 0 4px rgba(13, 103, 177, 0.06);
+}
+.admin-social-row,
+.admin-social-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-social-preview {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+.admin-social-preview strong,
+.admin-social-row strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--admin-ink);
+}
+.admin-social-preview small,
+.admin-social-row small {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+}
+.admin-social-url-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-social-url-text {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--admin-ink-soft);
+  font-size: 0.84rem;
+}
+.admin-social-test-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: #f6faff;
+  color: var(--accent-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-social-test-link:hover {
+  border-color: #9dc5ea;
+  background: #eaf4ff;
+}
+.admin-actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.admin-social-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 25px 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: #f9fcff;
+}
+
 @media (max-width: 900px) {
   .admin-shell {
     grid-template-columns: 1fr;

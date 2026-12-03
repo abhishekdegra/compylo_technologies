@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import { isSameOrigin, readBody } from "@/lib/security";
@@ -15,14 +15,15 @@ export async function PUT(request: NextRequest) {
   if (body instanceof Response) return body;
   const parsed = companySettingsSchema.safeParse(body.json);
   if (!parsed.success) {
-    return NextResponse.json({ message: "Check the company details and ensure enabled social handles have valid URLs." }, { status: 400 });
+    return NextResponse.json({ message: "Check the company details." }, { status: 400 });
   }
-  const value = {
-    ...parsed.data,
-    linkedin: parsed.data.social.linkedin.url,
-  };
-  await prisma.siteSetting.upsert({ where: { key: "company" }, update: { value }, create: { key: "company", value } });
+  await prisma.siteSetting.upsert({
+    where: { key: "company" },
+    update: { value: parsed.data },
+    create: { key: "company", value: parsed.data },
+  });
   revalidateTag("cms", { expire: 0 });
   revalidateTag("cms-company", { expire: 0 });
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

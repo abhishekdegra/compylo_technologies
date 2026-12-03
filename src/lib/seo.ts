@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getCompanySettings, getSavedPageCopy, type CompanySettings } from "@/lib/content";
+import { getActiveSocialLinks, getCompanySettings, getSavedPageCopy, type CompanySettings } from "@/lib/content";
 import type { PublicService } from "@/lib/fallback-data";
-import { getVisibleSocialLinks } from "@/lib/social";
+import type { PublicSocialLink } from "@/lib/social";
 import { absoluteUrl, getSiteUrl } from "@/lib/site";
 
 export const SITE_BRAND_NAME = "Compylo Technologies";
@@ -184,9 +184,12 @@ function parseLocalityAddress(location: string) {
   };
 }
 
-export function buildOrganizationEntities(company: CompanySettings) {
+export function buildOrganizationEntities(
+  company: CompanySettings,
+  socialLinks: readonly Pick<PublicSocialLink, "url">[] = [],
+) {
   const baseUrl = getSiteUrl();
-  const sameAs = getVisibleSocialLinks(company).map((item) => item.url);
+  const sameAs = socialLinks.map((item) => item.url);
   const logoUrl = absoluteUrl("/brand/compylo-mark.svg");
 
   return [
@@ -215,13 +218,16 @@ export function buildOrganizationEntities(company: CompanySettings) {
   ];
 }
 
-export function buildHomeJsonLd(company: CompanySettings) {
+export function buildHomeJsonLd(
+  company: CompanySettings,
+  socialLinks: readonly Pick<PublicSocialLink, "url">[] = [],
+) {
   const baseUrl = getSiteUrl();
-  const sameAs = getVisibleSocialLinks(company).map((item) => item.url);
+  const sameAs = socialLinks.map((item) => item.url);
   return {
     "@context": "https://schema.org",
     "@graph": [
-      ...buildOrganizationEntities(company),
+      ...buildOrganizationEntities(company, socialLinks),
       {
         "@type": "ProfessionalService",
         "@id": `${baseUrl}/#localbusiness`,
@@ -277,11 +283,14 @@ export async function getInnerPageJsonLd({
   crumbs: { name: string; path: string }[];
   extraEntities?: Record<string, unknown>[];
 }) {
-  const company = await getCompanySettings();
+  const [company, socialLinks] = await Promise.all([
+    getCompanySettings(),
+    getActiveSocialLinks(),
+  ]);
   return {
     "@context": "https://schema.org",
     "@graph": [
-      ...buildOrganizationEntities(company),
+      ...buildOrganizationEntities(company, socialLinks),
       buildBreadcrumbList(crumbs),
       ...extraEntities,
     ],

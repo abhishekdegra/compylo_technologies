@@ -1,5 +1,3 @@
-import { createDefaultSocial } from "@/lib/social";
-
 const defaultLinkedin = "https://www.linkedin.com/company/compylo-technologies/";
 
 export const company = {
@@ -10,8 +8,6 @@ export const company = {
   phoneHref: "+919521399708",
   location: "Jaipur, Rajasthan, India",
   linkedin: defaultLinkedin,
-  showSocialLinks: true,
-  social: createDefaultSocial(defaultLinkedin),
   founded: "2026",
 };
 

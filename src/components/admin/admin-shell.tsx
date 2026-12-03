@@ -16,6 +16,7 @@ import {
   Mail,
   Menu,
   Settings,
+  Share2,
   UsersRound,
   X,
 } from "lucide-react";
@@ -46,6 +47,7 @@ const navGroups = [
       ["/admin/manage/team", "Team", UsersRound],
       ["/admin/manage/jobs", "Careers", BriefcaseBusiness],
       ["/admin/manage/pages", "Page content", FileText],
+      ["/admin/social", "Social links", Share2],
     ],
   },
   {
@@ -53,7 +55,7 @@ const navGroups = [
     adminOnly: true,
     links: [
       ["/admin/website", "Website sections", LayoutTemplate],
-      ["/admin/settings", "Settings & Social", Settings],
+      ["/admin/settings", "Settings", Settings],
     ],
   },
 ] as const;

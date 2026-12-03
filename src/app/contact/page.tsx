@@ -3,11 +3,10 @@ import { CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { FragmentScroll } from "@/components/fragment-scroll";
 import { JsonLd } from "@/components/json-ld";
-import { SocialIcon } from "@/components/social-icon";
-import { getCompanySettings, getPageCopy, getServices } from "@/lib/content";
+import { SocialLinks } from "@/components/social-links";
+import { getActiveSocialLinks, getCompanySettings, getPageCopy, getServices } from "@/lib/content";
 import { visibleProjectPaths } from "@/lib/project-paths";
 import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
-import { getVisibleSocialLinks } from "@/lib/social";
 import { getWebsiteSections } from "@/lib/website-settings";
 
 export function generateMetadata() {
@@ -15,17 +14,17 @@ export function generateMetadata() {
 }
 
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const [page, company, services, query, sections, structuredData] = await Promise.all([
+  const [page, company, services, query, sections, socialLinks, structuredData] = await Promise.all([
     getPageCopy("contact", { slug: "contact", eyebrow: "Contact", headline: "Let’s make the next move", accent: "a clear one.", description: "Share the challenge, the idea or even the rough outline. We’ll help you turn it into a practical next step." }),
     getCompanySettings(),
     getServices(),
     searchParams,
     getWebsiteSections(),
+    getActiveSocialLinks(),
     getInnerPageJsonLd({ crumbs: [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }] }),
   ]);
   const service = services.find(({ slug }) => slug === query.service);
   const goal = visibleProjectPaths(sections.servicesGuide).find(({ id }) => id === query.goal);
-  const socialLinks = getVisibleSocialLinks(company);
 
   return (
     <>
@@ -54,13 +53,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
             <li className="studio-social-item">
               <div className="studio-social-card">
                 <small>Follow us</small>
-                <div className="studio-social-links">
-                  {socialLinks.map(({ platform, label, url }) => (
-                    <a key={platform} href={url} target="_blank" rel="noreferrer" aria-label={`Compylo on ${label}`} title={label}>
-                      <SocialIcon platform={platform} size={17} />
-                    </a>
-                  ))}
-                </div>
+                <SocialLinks links={socialLinks} className="studio-social-links" itemClassName="" iconSize={17} />
               </div>
             </li>
           )}

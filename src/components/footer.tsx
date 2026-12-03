@@ -2,17 +2,21 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter-form";
-import { SocialIcon } from "@/components/social-icon";
-import { getCompanySettings, getServices } from "@/lib/content";
-import { getVisibleSocialLinks } from "@/lib/social";
+import { SocialLinks } from "@/components/social-links";
+import { getActiveSocialLinks, getCompanySettings, getServices } from "@/lib/content";
 import { getWebsiteSections, publicNavigation } from "@/lib/website-settings";
 
 export async function Footer() {
-  const [company, services, sections] = await Promise.all([getCompanySettings(), getServices(), getWebsiteSections()]);
+  const [company, services, sections, socialLinks] = await Promise.all([
+    getCompanySettings(),
+    getServices(),
+    getWebsiteSections(),
+    getActiveSocialLinks(),
+  ]);
   const { links } = publicNavigation(sections.navigation);
   const serviceLink = links.find(({ href }) => href === "/services");
   const companyLinks = links.filter(({ href }) => href !== "/services");
-  const socialLinks = getVisibleSocialLinks(company);
+
   return (
     <footer className="site-footer">
       <div className="footer-orbit" aria-hidden="true" />
@@ -20,15 +24,7 @@ export async function Footer() {
         <div className="footer-brand">
           <Logo />
           {sections.footerIntro.enabled && <p>{sections.footerIntro.text}</p>}
-          {socialLinks.length > 0 && (
-            <div className="social-links" aria-label="Social media">
-              {socialLinks.map(({ platform, label, url }) => (
-                <a key={platform} href={url} target="_blank" rel="noreferrer" className="social-link" aria-label={`Compylo on ${label}`} title={label}>
-                  <SocialIcon platform={platform} size={18} />
-                </a>
-              ))}
-            </div>
-          )}
+          <SocialLinks links={socialLinks} />
         </div>
         {serviceLink && sections.servicesCatalogue.enabled && services.length > 0 && <nav aria-label="Footer services">
           <p className="footer-label">{serviceLink.label}</p>

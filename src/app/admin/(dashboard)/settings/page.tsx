@@ -23,8 +23,8 @@ export default async function SettingsPage() {
       <div className="admin-page-head">
         <div>
           <p>Website configuration</p>
-          <h1>Settings & Social Handles</h1>
-          <span>Manage primary company details, social media URLs, and which social icons appear publicly.</span>
+          <h1>Settings</h1>
+          <span>Manage primary company details shown across the public site and contact channels.</span>
         </div>
       </div>
       <SettingsForm initial={values} />

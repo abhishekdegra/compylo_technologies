@@ -11,7 +11,7 @@ import {
   type PublicTeamMember,
 } from "@/lib/fallback-data";
 import { company, websiteServiceTitle } from "@/lib/constants";
-import { normalizeSocialSettings } from "@/lib/social";
+import { defaultSocialSeeds, normalizeAndValidateSocialUrl, type PublicSocialLink } from "@/lib/social";
 import { safeImageUrl, safePublicUrl } from "@/lib/validators";
 
 const CMS_REVALIDATE_SECONDS = 300;
@@ -108,15 +108,11 @@ export function mergeCompanySettings(raw: unknown): CompanySettings {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return company;
   const value = raw as Partial<CompanySettings>;
   const phone = value.phone || company.phone;
-  const social = normalizeSocialSettings(value.social, value.linkedin, company.linkedin);
   return {
     ...company,
     ...value,
     phone,
     phoneHref: phone.replace(/[^+\d]/g, ""),
-    showSocialLinks: typeof value.showSocialLinks === "boolean" ? value.showSocialLinks : company.showSocialLinks,
-    social,
-    linkedin: social.linkedin.enabled ? social.linkedin.url : "",
   };
 }
 
@@ -131,4 +127,36 @@ const readCompanySettings = unstable_cache(
 
 export const getCompanySettings = cache(function getCompanySettings(): Promise<CompanySettings> {
   return safeQuery(() => readCompanySettings(), company);
+});
+
+const fallbackSocialLinks: PublicSocialLink[] = defaultSocialSeeds.map((item, index) => ({
+  id: `fallback-${item.platform}-${index}`,
+  ...item,
+}));
+
+const readActiveSocialLinks = unstable_cache(
+  async (): Promise<PublicSocialLink[]> => {
+    const rows = await prisma.socialLink.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    return rows.flatMap((row) => {
+      const checked = normalizeAndValidateSocialUrl(row.platform, row.url);
+      if (!checked.ok) return [];
+      return [{
+        id: row.id,
+        platform: row.platform,
+        label: row.label,
+        url: checked.url,
+        sortOrder: row.sortOrder,
+        isActive: row.isActive,
+      }];
+    });
+  },
+  ["cms-social"],
+  { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-social"] },
+);
+
+export const getActiveSocialLinks = cache(function getActiveSocialLinks(): Promise<PublicSocialLink[]> {
+  return safeQuery(() => readActiveSocialLinks(), fallbackSocialLinks);
 });

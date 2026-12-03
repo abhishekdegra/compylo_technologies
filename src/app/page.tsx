@@ -9,7 +9,7 @@ import { AmbientMotion } from "@/components/ambient-motion";
 import { JsonLd } from "@/components/json-ld";
 import { ServiceShowcase } from "@/components/service-showcase";
 import { TechnologyMark, technologyMarks } from "@/components/technology-mark";
-import { getCompanySettings, getPageCopy, getServices } from "@/lib/content";
+import { getActiveSocialLinks, getCompanySettings, getPageCopy, getServices } from "@/lib/content";
 import { homeHero, refreshDefaultHomeHero } from "@/lib/home-hero";
 import { buildHomeJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getWebsiteSections } from "@/lib/website-settings";
@@ -26,11 +26,12 @@ const principles = [
 export function generateMetadata() { return buildPageMetadata("home"); }
 
 export default async function Home() {
-  const [services, savedPage, sections, company] = await Promise.all([
+  const [services, savedPage, sections, company, socialLinks] = await Promise.all([
     getServices(),
     getPageCopy("home", homeHero),
     getWebsiteSections(),
     getCompanySettings(),
+    getActiveSocialLinks(),
   ]);
   const page = refreshDefaultHomeHero(savedPage);
   const showWorkExamples = sections.workConcepts.enabled && sections.workConcepts.items.some(({ enabled }) => enabled);
@@ -40,7 +41,7 @@ export default async function Home() {
     const item = sections.homeEngineering.items[index];
     return item.enabled ? [{ ...principle, ...item }] : [];
   });
-  const structuredData = buildHomeJsonLd(company);
+  const structuredData = buildHomeJsonLd(company, socialLinks);
 
   return (
     <>
