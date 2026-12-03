@@ -2,7 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import { BotCheck, resetBotCheck } from "@/components/bot-check";
-import { Check, LoaderCircle } from "lucide-react";
+import { BrandSpinner } from "@/components/form-status";
+import { Check } from "lucide-react";
 
 export function NewsletterForm() {
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -25,19 +26,19 @@ export function NewsletterForm() {
     }
   }
 
-  if (state === "success") return <p className="newsletter-success"><Check size={17} /> You&apos;re on the list.</p>;
+  if (state === "success") return <p className="newsletter-success" role="status"><Check size={17} aria-hidden="true" /> You&apos;re on the list.</p>;
   return (
-    <form method="post" className="newsletter-form" onSubmit={submit}>
+    <form method="post" className="newsletter-form" onSubmit={submit} data-submitting={state === "loading" || undefined}>
       <label className="sr-only" htmlFor="newsletter-email">Work email</label>
       {/* Browser form helpers can attach attributes before React hydrates these controls. */}
       <input id="newsletter-email" name="email" type="email" autoComplete="email"
         placeholder="Work email" required suppressHydrationWarning />
       <div className="honeypot" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
-      <button type="submit" aria-label="Subscribe" disabled={state === "loading"} suppressHydrationWarning>
-        {state === "loading" ? <LoaderCircle className="spin" size={18} /> : "Join"}
+      <button type="submit" aria-label={state === "loading" ? "Subscribing" : "Subscribe"} disabled={state === "loading"} suppressHydrationWarning>
+        {state === "loading" ? <BrandSpinner label="Subscribing" small /> : "Join"}
       </button>
       <BotCheck action="newsletter" />
-      {state === "error" && <small>Couldn&apos;t subscribe right now.</small>}
+      {state === "error" && <small role="alert">Couldn&apos;t subscribe right now.</small>}
     </form>
   );
 }

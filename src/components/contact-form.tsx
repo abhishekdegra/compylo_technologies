@@ -1,9 +1,10 @@
 "use client";
 
 import { BotCheck, resetBotCheck } from "@/components/bot-check";
+import { BrandSpinner, FormResultBanner, FormSubmittingPanel } from "@/components/form-status";
 
 import { FormEvent, useState } from "react";
-import { ChevronDown, LoaderCircle, Send } from "lucide-react";
+import { ChevronDown, Send } from "lucide-react";
 import styles from "./form-flow.module.css";
 
 type Status = { type: "idle" | "loading" | "success" | "error"; message?: string };
@@ -28,8 +29,8 @@ export function ContactForm({ serviceTitles, defaultService = "", projectGoal }:
     }
     try {
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Please check your details and try again.");
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.message || "Please check your details and try again.");
       form.reset();
       setService(defaultService);
       setStatus({ type: "success", message: "Brief received. Our team will review it and reply by email with a suggested next step or any questions." });
@@ -40,8 +41,10 @@ export function ContactForm({ serviceTitles, defaultService = "", projectGoal }:
     }
   }
 
+  const isLoading = status.type === "loading";
+
   return (
-    <form method="post" className="form-card form-card-compact" onSubmit={submit}>
+    <form method="post" className="form-card form-card-compact" onSubmit={submit} data-submitting={isLoading || undefined}>
       <h2>Send a quick project brief.</h2>
       <p>A few lines about what you want to build or improve are enough to get started.</p>
       {projectGoal && <p className="brief-goal"><strong>Project goal</strong> {projectGoal.title}</p>}
@@ -74,11 +77,15 @@ export function ContactForm({ serviceTitles, defaultService = "", projectGoal }:
       <div className="honeypot" aria-hidden="true"><label htmlFor="website">Website</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
       <BotCheck action="contact" />
       <div className="form-footer">
-        <button className="button" disabled={status.type === "loading"}>{status.type === "loading" ? <LoaderCircle className="spin" size={17} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}{status.type === "loading" ? "Sending brief…" : "Send project brief"}</button>
+        <button className="button comp-submit-btn" disabled={isLoading} data-submitting={isLoading || undefined}>
+          {isLoading ? <BrandSpinner label="Sending brief" small /> : <Send size={16} aria-hidden="true" />}
+          {isLoading ? "Sending brief…" : "Send project brief"}
+        </button>
         <small>We only use your details to respond to this enquiry.</small>
       </div>
-      {status.type === "success" && <div className="form-message success" role="status">{status.message}</div>}
-      {status.type === "error" && <div className="form-message error" role="alert">{status.message}</div>}
+      {isLoading && <FormSubmittingPanel label="Sending your project brief…" detail="Validating and saving your enquiry securely." />}
+      {status.type === "success" && status.message && <FormResultBanner type="success" message={status.message} />}
+      {status.type === "error" && status.message && <FormResultBanner type="error" message={status.message} />}
     </form>
   );
 }

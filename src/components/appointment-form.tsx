@@ -1,9 +1,10 @@
 "use client";
 
 import { BotCheck, resetBotCheck } from "@/components/bot-check";
+import { BrandSpinner, FormResultBanner, FormSubmittingPanel } from "@/components/form-status";
 
 import { FormEvent, useState } from "react";
-import { CalendarCheck, ChevronDown, LoaderCircle } from "lucide-react";
+import { CalendarCheck, ChevronDown } from "lucide-react";
 import { appointmentWindows, undecidedService } from "@/lib/booking";
 import styles from "./form-flow.module.css";
 
@@ -17,8 +18,8 @@ export function AppointmentForm({ serviceTitles, minDate }: { serviceTitles: str
     const form = event.currentTarget;
     try {
       const response = await fetch("/api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Could not request this slot.");
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.message || "Could not request this slot.");
       form.reset();
       setState({ type: "success", message: "Call request received. Our team will email you to confirm a 30-minute time or suggest an alternative." });
     } catch (error) {
@@ -28,8 +29,10 @@ export function AppointmentForm({ serviceTitles, minDate }: { serviceTitles: str
     }
   }
 
+  const isLoading = state.type === "loading";
+
   return (
-    <form method="post" className="form-card form-card-compact" onSubmit={submit}>
+    <form method="post" className="form-card form-card-compact" onSubmit={submit} data-submitting={isLoading || undefined}>
       <h2>Request a free discovery call.</h2>
       <p>Choose a window for your 30-minute call. We’ll confirm the time by email.</p>
       <fieldset className={styles.timeChoice}>
@@ -60,9 +63,15 @@ export function AppointmentForm({ serviceTitles, minDate }: { serviceTitles: str
       </details>
       <div className="honeypot" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
       <BotCheck action="appointments" />
-      <div className="form-footer"><button className="button" disabled={state.type === "loading"}>{state.type === "loading" ? <LoaderCircle className="spin" size={17} aria-hidden="true" /> : <CalendarCheck size={17} aria-hidden="true" />}{state.type === "loading" ? "Sending request…" : "Request a free call"}</button></div>
-      {state.type === "success" && <div className="form-message success" role="status">{state.message}</div>}
-      {state.type === "error" && <div className="form-message error" role="alert">{state.message}</div>}
+      <div className="form-footer">
+        <button className="button comp-submit-btn" disabled={isLoading} data-submitting={isLoading || undefined}>
+          {isLoading ? <BrandSpinner label="Sending request" small /> : <CalendarCheck size={17} aria-hidden="true" />}
+          {isLoading ? "Sending request…" : "Request a free call"}
+        </button>
+      </div>
+      {isLoading && <FormSubmittingPanel label="Booking your discovery call…" detail="Checking slot availability and reserving your window." />}
+      {state.type === "success" && state.message && <FormResultBanner type="success" message={state.message} />}
+      {state.type === "error" && state.message && <FormResultBanner type="error" message={state.message} />}
     </form>
   );
 }

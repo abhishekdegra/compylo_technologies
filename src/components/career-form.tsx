@@ -1,9 +1,10 @@
 "use client";
 
 import { BotCheck, resetBotCheck } from "@/components/bot-check";
+import { BrandSpinner, FormResultBanner, FormSubmittingPanel } from "@/components/form-status";
 
 import { FormEvent, useState } from "react";
-import { FileUp, LoaderCircle } from "lucide-react";
+import { FileUp } from "lucide-react";
 import type { PublicJob } from "@/lib/fallback-data";
 
 export function CareerForm({ jobs, defaultPosition = "" }: { jobs: PublicJob[]; defaultPosition?: string }) {
@@ -31,8 +32,10 @@ export function CareerForm({ jobs, defaultPosition = "" }: { jobs: PublicJob[]; 
     }
   }
 
+  const isLoading = state.type === "loading";
+
   return (
-    <form method="post" className="form-card form-card-compact" onSubmit={submit} id="apply">
+    <form method="post" className="form-card form-card-compact" onSubmit={submit} id="apply" data-submitting={isLoading || undefined}>
       <h2>Apply to Compylo.</h2>
       <p>Share the essentials. A PDF résumé is ideal and must be under 4 MB.</p>
       <div className="form-grid">
@@ -46,9 +49,15 @@ export function CareerForm({ jobs, defaultPosition = "" }: { jobs: PublicJob[]; 
         <div className="field full"><label htmlFor="candidate-message">A short note</label><textarea id="candidate-message" name="message" placeholder="Tell us what kind of work excites you." /></div>
       </div>
       <BotCheck action="applications" />
-      <div className="form-footer"><button className="button" disabled={state.type === "loading"}>{state.type === "loading" ? <LoaderCircle className="spin" size={17} /> : <FileUp size={17} />} Submit application</button></div>
-      {state.type === "success" && <div className="form-message success" role="status">{state.message}</div>}
-      {state.type === "error" && <div className="form-message error" role="alert">{state.message}</div>}
+      <div className="form-footer">
+        <button className="button comp-submit-btn" disabled={isLoading} data-submitting={isLoading || undefined}>
+          {isLoading ? <BrandSpinner label="Submitting application" small /> : <FileUp size={17} aria-hidden="true" />}
+          {isLoading ? "Uploading résumé…" : "Submit application"}
+        </button>
+      </div>
+      {isLoading && <FormSubmittingPanel label="Uploading PDF & saving application…" detail="Verifying your résumé and sending it to our hiring team." />}
+      {state.type === "success" && state.message && <FormResultBanner type="success" message={state.message} />}
+      {state.type === "error" && state.message && <FormResultBanner type="error" message={state.message} />}
     </form>
   );
 }
