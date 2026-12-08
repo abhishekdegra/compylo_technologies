@@ -6,7 +6,9 @@ import { PageHero } from "@/components/page-hero";
 import { CTA } from "@/components/cta";
 import { getPageCopy, getTeam } from "@/lib/content";
 import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
+import { sectionDefaults } from "@/lib/website-sections";
 import { getWebsiteSections } from "@/lib/website-settings";
+import { TeamLife } from "./team-life";
 
 export function generateMetadata() {
   return buildPageMetadata("team");
@@ -64,6 +66,7 @@ export default async function TeamPage() {
           </div>
         </div>
       </section>}
+      <TeamLife section={sections.teamLife ?? sectionDefaults("teamLife")} />
       {sections.teamCta.enabled && <CTA title={sections.teamCta.title} text={sections.teamCta.text} />}
     </>
   );

@@ -67,6 +67,18 @@ export const websiteSections = {
     { title: "Engineering", text: "Build the interfaces, APIs and infrastructure that make the product work in production." },
     { title: "Delivery", text: "Keep priorities clear, share progress and make sure the next release has a plan." },
   ] },
+  teamLife: {
+    group: "Team", label: "Life at Compylo", title: "Life at Compylo.",
+    text: "We bring design, engineering and delivery together from the first decisions through handover. Here’s what that means in practice.",
+    items: [
+      { title: "Based in Jaipur, mostly remote", text: "We’re based in Jaipur, India, and most of the team works from home." },
+      { title: "Monday to Friday", text: "Our regular work week runs from Monday through Friday." },
+      { title: "Direct access to the team", text: "We’re a small team. Clients work directly with the people shaping and building their product." },
+      { title: "Design and engineering together", text: "Designers and engineers work together on the decisions that shape the product, from early ideas through launch." },
+      { title: "Working software to review", text: "We share working software at milestones so you can see what’s ready and what comes next." },
+      { title: "A clear handover", text: "We share the system, its documentation and what to improve next." },
+    ],
+  },
   teamCta: { group: "Team", label: "Enquiry and booking callout", title: "Talk to the people who’ll build it.", text: ctaCopy },
   careersBenefits: { group: "Careers", label: "Life at Compylo", title: "Life at Compylo.", items: [
     { title: "Meaningful ownership", text: "Own decisions and see how your work shapes the product." },

@@ -37,7 +37,7 @@ const readWebsiteSections = unstable_cache(
     }
     return sections;
   },
-  ["cms-website"],
+  ["cms-website", ...websiteSectionKeys],
   { revalidate: 300, tags: ["cms", "cms-website"] },
 );
 
