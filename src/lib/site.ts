@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://compylotechnologies.netlify.app";
+const DEFAULT_SITE_URL = "https://compylotechnologies.in";
 
 export function getSiteUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).trim();

@@ -6,3 +6,9 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+[[redirects]]
+  from = "https://compylotechnologies.netlify.app/*"
+  to = "https://compylotechnologies.in/:splat"
+  status = 301
+  force = true
