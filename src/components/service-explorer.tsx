@@ -7,6 +7,7 @@ import { ServiceIcon } from "@/components/service-icon";
 import { getServicePresentation } from "@/lib/service-presentation";
 import type { PublicService } from "@/lib/fallback-data";
 import styles from "@/app/services/services.module.css";
+import { ServiceVisual } from "@/app/services/service-visual";
 
 type ExplorerService = Pick<PublicService, "id" | "slug" | "title" | "summary" | "icon">;
 const stageIcons = [CircleDot, Play, Check];
@@ -32,19 +33,20 @@ export function ServiceExplorer({ services }: { services: ExplorerService[] }) {
 
   const service = services[selected] ?? services[0];
   if (!service) return null;
-  const { tone, stages } = getServicePresentation(service.slug, service.title);
+  const { stages } = getServicePresentation(service.slug, service.title);
 
   return (
-    <div id="service-explorer" className={styles.explorer} data-tone={tone}>
+    <div id="service-explorer" className={styles.explorer}>
       <div className={styles.explorerTabs} role="tablist" aria-label="Explore what we build">
-        {services.map(({ id: key, slug, title, icon }, index) => (
-          <button
+        {services.map(({ id: key, slug, title, icon }, index) => {
+          const { label } = getServicePresentation(slug, title);
+          return <button
             key={key}
             ref={(element) => { tabs.current[index] = element; }}
             id={`${id}-tab-${index}`}
             type="button"
             role="tab"
-            aria-label={title}
+            aria-label={label === title ? title : `${label} · ${title}`}
             aria-selected={service.id === key}
             aria-controls={`${id}-preview`}
             tabIndex={service.id === key ? 0 : -1}
@@ -52,15 +54,15 @@ export function ServiceExplorer({ services }: { services: ExplorerService[] }) {
             onKeyDown={(event) => handleKeys(event, index)}
           >
             <ServiceIcon name={icon} size={18} />
-            <span>{getServicePresentation(slug, title).label}</span>
-          </button>
-        ))}
+            <span>{label}</span>
+          </button>;
+        })}
       </div>
       <div className={styles.explorerPanel} id={`${id}-preview`} role="tabpanel" aria-labelledby={`${id}-tab-${services.indexOf(service)}`}>
         <div className={styles.explorerContent} key={service.id}>
-          <div className={styles.explorerCopy}>
-            <h2>{service.title}</h2>
-            <p>{service.summary}</p>
+          <div className={styles.explorerShowcase}>
+            <div className={styles.explorerCopy}><h2>{service.title}</h2><p>{service.summary}</p></div>
+            <div className={styles.explorerArt} aria-hidden="true"><ServiceVisual slug={service.slug} /></div>
           </div>
           <ol className={styles.serviceFlow} aria-label="Example workflow">
             {stages.map((stage, index) => {

@@ -1,4 +1,13 @@
 :root {
+  --studio-service-navy: #0a1b2d;
+  --studio-service-blue: #183850;
+  --studio-service-mint: #a4ecdb;
+  --studio-service-ink: #146355;
+  --studio-service-surface: #f4f8f7;
+  --studio-service-edge: #d6e3e0;
+  --studio-service-radius: 22px;
+  --studio-service-shadow: 0 1px 2px #122c3520, 0 14px 38px -24px #0c35494f;
+  --studio-service-aurora: radial-gradient(ellipse at 84% 7%, #245c64 0%, transparent 61%), linear-gradient(125deg, #0b223a, #102c3c);
   --accent: #0867b0;
   --accent-deep: #06467d;
   --accent-light: #e8f5ff;
