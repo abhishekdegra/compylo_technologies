@@ -42,10 +42,12 @@ export function ServiceShowcase({ services, showDetailsLink = true }: { services
       if (!sample || !sample.element.isConnected) return;
       const rect = sample.element.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const x = ((sample.x - rect.left) / rect.width) * 100;
-      const y = ((sample.y - rect.top) / rect.height) * 100;
-      sample.element.style.setProperty("--mx", `${x.toFixed(1)}%`);
-      sample.element.style.setProperty("--my", `${y.toFixed(1)}%`);
+      const px = sample.x - rect.left;
+      const py = sample.y - rect.top;
+      const x = (px / rect.width) * 100;
+      const y = (py / rect.height) * 100;
+      sample.element.style.setProperty("--sx", `${px.toFixed(1)}px`);
+      sample.element.style.setProperty("--sy", `${py.toFixed(1)}px`);
       sample.element.style.setProperty("--rx", `${(((y - 50) / 50) * -2.2).toFixed(2)}deg`);
       sample.element.style.setProperty("--ry", `${(((x - 50) / 50) * 2.2).toFixed(2)}deg`);
     });

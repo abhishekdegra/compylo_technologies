@@ -58,8 +58,8 @@
   --card-accent: #21659d;
   --card-soft: #c1e8ff;
   --card-glow: #3aa5f838;
-  --mx: 50%;
-  --my: 30%;
+  --sx: 140px;
+  --sy: 90px;
   --rx: 0deg;
   --ry: 0deg;
   position: relative;
@@ -108,11 +108,16 @@
 
 .capability-spotlight {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(380px circle at var(--mx) var(--my), var(--card-glow), transparent 65%);
+  background: radial-gradient(circle, var(--card-glow), transparent 66%);
+  transform: translate3d(calc(var(--sx) - 220px), calc(var(--sy) - 220px), 0);
   transition: opacity .28s ease;
 }
 
@@ -134,7 +139,10 @@
     0 16px 36px #05142838;
 }
 .capability-feature .capability-spotlight {
-  background: radial-gradient(460px circle at var(--mx) var(--my), color-mix(in srgb, var(--card-soft) 24%, transparent), transparent 62%);
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--card-soft) 24%, transparent), transparent 64%);
+  transform: translate3d(calc(var(--sx) - 260px), calc(var(--sy) - 260px), 0);
 }
 .capability-feature-slot + .capability-feature-slot .capability-feature { --feature-title: clamp(1.62rem, 2.35vw, 2.25rem); }
 
@@ -281,8 +289,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
-    .capability-card { transform: perspective(960px) rotateX(var(--rx)) rotateY(var(--ry)); }
-    .capability-card:hover { translate: 0 -5px; scale: 1.006; }
+    .capability-card:hover { transform: perspective(960px) rotateX(var(--rx)) rotateY(var(--ry)); translate: 0 -5px; scale: 1.006; }
   }
   .capability-card:active { scale: .988; }
   .capability-card:is(:hover, :focus-visible) .capability-action > span:first-child { translate: 3px 0; }
@@ -295,6 +302,7 @@
   position: relative;
   z-index: 1;
   isolation: isolate;
+  contain: layout style paint;
   display: grid;
   min-width: 0;
   min-height: 124px;
@@ -675,7 +683,8 @@
 
 .capability-showcase[data-motion-paused="true"] *,
 .capability-showcase[data-motion-paused="true"] *::before,
-.capability-showcase[data-motion-paused="true"] *::after {
+.capability-showcase[data-motion-paused="true"] *::after,
+.capability-slot:not([data-in-view]) :is(.capability-art-glow, .capability-live-dot, .capability-hero-pulse, .capability-flow-rail i, .capability-flow-core, .capability-servers > span b, .capability-design-cursor, .capability-growth-pill) {
   animation-play-state: paused !important;
 }
 

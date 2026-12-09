@@ -1,4 +1,6 @@
 .faqSection {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 34rem;
   background: #ffffff;
   border-top: 1px solid var(--studio-service-edge);
 }

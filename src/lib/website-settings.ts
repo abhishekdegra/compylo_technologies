@@ -39,7 +39,7 @@ const readWebsiteSections = unstable_cache(
     return sections;
   },
   ["cms-website", ...websiteSectionKeys],
-  { revalidate: 300, tags: ["cms", "cms-website"] },
+  { revalidate: 3600, tags: ["cms", "cms-website"] },
 );
 
 export const getWebsiteSections = cache(async (): Promise<WebsiteSections> => {

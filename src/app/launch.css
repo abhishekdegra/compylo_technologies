@@ -13,8 +13,7 @@
   position: absolute;
   inset: 0 0 -10px;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(8, 22, 40, .58) 0%, rgba(8, 22, 40, .24) 68%, transparent 100%);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(8, 22, 40, .72) 0%, rgba(8, 22, 40, .28) 68%, transparent 100%);
   pointer-events: none;
 }
 
@@ -46,7 +45,6 @@
 .desktop-nav a { max-width: 14ch; overflow-wrap: anywhere; }
 .is-scrolled .header-inner {
   background: radial-gradient(ellipse at 0 0,#204f7a,transparent 46%),linear-gradient(108deg,#0c213bf8,#071628fa 62%,#123456fa);
-  backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 #bde1ff2e,0 14px 32px #05142848;
 }
 
@@ -123,6 +121,7 @@
 .route-loading {
   position: relative;
   isolation: isolate;
+  contain: layout style paint;
   display: grid;
   place-items: center;
   min-height: 100svh;
@@ -188,7 +187,6 @@
 .route-loading-core img {
   width: 68%;
   height: auto;
-  filter: drop-shadow(0 2px 5px #74ceff63);
 }
 .route-loading-track {
   position: relative;
@@ -560,6 +558,7 @@ progress.route-loading-progress:indeterminate {
 
 .orbit-stage {
   position: relative;
+  contain: layout style paint;
   aspect-ratio: 1.10;
   isolation: isolate;
   border-radius: clamp(24px,4vw,44px);
@@ -626,7 +625,7 @@ progress.route-loading-progress:indeterminate {
   width: 73%;
   height: auto;
   margin-top: 2%;
-  filter: drop-shadow(0 9px 12px rgba(0,12,36,.48)) drop-shadow(0 0 15px rgba(58,190,255,.45));
+  filter: drop-shadow(0 8px 14px rgba(0,12,36,.48));
   animation: mark-reveal 1.15s .16s cubic-bezier(.18,.7,.25,1) both;
 }
 
@@ -868,7 +867,6 @@ progress.route-loading-progress:indeterminate {
   width: 2px;
   margin-left: -.5px;
   background: linear-gradient(transparent,#7bdcff 56%,#eefbff 80%,transparent) 0 -60px / 100% 60px no-repeat;
-  filter: drop-shadow(0 0 4px #9cddff);
   animation: engineering-signal 4.8s linear infinite;
 }
 .engineering-principle {
@@ -915,6 +913,7 @@ progress.route-loading-progress:indeterminate {
 }
 .engineering-icon {
   position: relative;
+  contain: layout style paint;
   display: grid;
   place-items: center;
   width: 62px;
@@ -931,7 +930,7 @@ progress.route-loading-progress:indeterminate {
   animation: engineering-needle 4.8s ease-in-out infinite;
 }
 .engineering-ridge-base { opacity: .78; }
-.engineering-ridge-signal { color: #fcf7ff; filter: drop-shadow(0 0 1.3px #bea1ff) drop-shadow(0 0 3px #a779ff); }
+.engineering-ridge-signal { color: #fcf7ff; filter: drop-shadow(0 0 2.5px #b38dff); }
 .engineering-ridge-signal path {
   stroke-dasharray: 17 100;
   stroke-dashoffset: 17;

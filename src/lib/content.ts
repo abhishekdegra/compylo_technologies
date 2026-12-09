@@ -14,7 +14,7 @@ import { company, websiteServiceTitle } from "@/lib/constants";
 import { defaultSocialSeeds, normalizeAndValidateSocialUrl, type PublicSocialLink } from "@/lib/social";
 import { safeImageUrl, safePublicUrl } from "@/lib/validators";
 
-const CMS_REVALIDATE_SECONDS = 300;
+const CMS_REVALIDATE_SECONDS = 3600;
 
 async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
   if (!databaseEnabled()) return fallback;

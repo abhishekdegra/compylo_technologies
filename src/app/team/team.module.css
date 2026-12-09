@@ -121,6 +121,8 @@
 
 /* Practice Guilds */
 .guildsSection {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 42rem;
   background: linear-gradient(180deg, #f3f8fc, #fff 82%);
   scroll-margin-top: var(--header-scroll-offset);
 }
@@ -187,6 +189,8 @@
 
 /* Partner-Led Operating Model */
 .modelSection {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 34rem;
   position: relative;
   isolation: isolate;
   color: #f3f9ff;

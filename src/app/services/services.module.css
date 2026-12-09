@@ -51,7 +51,7 @@
 .explorerActions a:first-child { color: #102e32; background: var(--studio-service-mint); }
 .explorerActions a:hover { text-decoration: underline; }
 
-.catalogue { background: linear-gradient(180deg, #eaf3f1, var(--studio-service-surface) 23%, #fff 89%); scroll-margin-top: var(--header-scroll-offset); }
+.catalogue { content-visibility: auto; contain-intrinsic-block-size: auto 60rem; background: linear-gradient(180deg, #eaf3f1, var(--studio-service-surface) 23%, #fff 89%); scroll-margin-top: var(--header-scroll-offset); }
 .sectionHead { margin-bottom: clamp(18px, 3vw, 36px); }
 .sectionHead h2 { max-width: 25ch; margin: 0 0 10px; font-size: clamp(2rem, 3.9vw, 3.75rem); line-height: 1.03; letter-spacing: -.056em; text-wrap: balance; overflow-wrap: anywhere; }
 .sectionHead p { max-width: 60ch; margin: 0; color: #405d6b; line-height: 1.58; }
@@ -96,7 +96,7 @@
 .details p { margin-bottom: 9px; color: #3d596b; font-size: .89rem; }
 .details :global(.studio-tags) { margin: 0 0 8px; }
 
-.engagement { scroll-margin-top: var(--header-scroll-offset); background: radial-gradient(ellipse at 80% 0, #224556, transparent 72%), var(--studio-service-navy); }
+.engagement { content-visibility: auto; contain-intrinsic-block-size: auto 34rem; scroll-margin-top: var(--header-scroll-offset); background: radial-gradient(ellipse at 80% 0, #224556, transparent 72%), var(--studio-service-navy); }
 .engagement .sectionHead p { color: #d2e4ef; }
 .pathPicker { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.35fr); gap: 12px; padding: clamp(8px, 1.4vw, 14px); border: 1px solid #b4e0dd44; border-radius: var(--studio-service-radius); background: #081a2a58; }
 .pathChoices { display: grid; align-content: start; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }

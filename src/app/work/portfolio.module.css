@@ -1,4 +1,4 @@
-.portfolio { scroll-margin-top: var(--header-scroll-offset); background: linear-gradient(180deg, #e9f2ef, #f9fbfa 58%, #fff); }
+.portfolio { content-visibility: auto; contain-intrinsic-block-size: auto 58rem; scroll-margin-top: var(--header-scroll-offset); background: linear-gradient(180deg, #e9f2ef, #f9fbfa 58%, #fff); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); }
 .project { position: relative; isolation: isolate; min-width: 0; overflow: clip; border: 1px solid var(--studio-service-edge); border-radius: var(--studio-service-radius); background: #fff; box-shadow: var(--studio-service-shadow); }
 .project:focus-within { border-color: #72a99e; }

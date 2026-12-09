@@ -374,7 +374,7 @@ progress.comp-submit-progress {
 .newsletter-form[data-submitting="true"] button { cursor: wait; }
 
 /* Footer */
-.site-footer { position: relative; overflow: hidden; padding: var(--section-space) 0 22px; background: #0d1420; color: white; }
+.site-footer { content-visibility: auto; contain-intrinsic-block-size: auto 26rem; position: relative; overflow: hidden; padding: var(--section-space) 0 22px; background: #0d1420; color: white; }
 .footer-orbit { position: absolute; width: 650px; height: 650px; right: -420px; top: -370px; border: 1px solid rgba(128,207,255,.12); border-radius: 50%; box-shadow: 0 0 0 90px rgba(128,207,255,.025),0 0 0 180px rgba(13,103,177,.02); }
 .site-footer .brand-copy small { color: #7f8998; }
 .footer-grid { position: relative; display: grid; grid-template-columns: 1.35fr .7fr .7fr 1.25fr; gap: 40px; padding-bottom: var(--section-space-sm); }
