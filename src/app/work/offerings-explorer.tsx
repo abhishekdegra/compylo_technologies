@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarCheck, Check, MessageSquare } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Check, MessageSquare, MousePointer2 } from "lucide-react";
 import { FragmentScroll } from "@/components/fragment-scroll";
 import { workOfferingKeys } from "@/lib/work-offerings";
 import type { WebsiteSection } from "@/lib/website-sections";
@@ -11,13 +11,21 @@ import styles from "./offerings.module.css";
 
 type Category = WebsiteSection & { key: OfferingKey };
 
+function categoryFromHash() {
+  return workOfferingKeys.find((key) => window.location.hash === `#${offeringTabId(key)}`);
+}
+
 function CategoryPreview({ category }: { category: OfferingKey }) {
+  const Icon = offeringIcons[category];
+
   return (
     <div className={styles.preview} aria-hidden="true">
+      <span className={styles.previewBadge}><Icon size={19} /></span>
       {category === "workWebsites" && <div className={`${styles.mock} ${styles.browser}`}>
         <div className={styles.chrome}><i /><i /><i /></div>
         <div className={styles.wireframe}><i /><i /></div>
         <div className={styles.siteBody}><i /><i /><i /></div>
+        <MousePointer2 className={styles.previewCursor} size={23} />
       </div>}
       {category === "workApps" && <div className={`${styles.mock} ${styles.phone}`}>
         <div className={styles.phoneTop} />
@@ -44,17 +52,22 @@ function CategoryPreview({ category }: { category: OfferingKey }) {
 
 export function OfferingsExplorer({ title, text, categories }: { title: string; text: string; categories: Category[] }) {
   const [selection, setSelection] = useState<OfferingKey>();
+  const [initialFragment, setInitialFragment] = useState<OfferingKey>();
   const [seen, setSeen] = useState(false);
+  const explorer = useRef<HTMLDivElement>(null);
   const tabList = useRef<HTMLDivElement>(null);
   const active = categories.find(({ key }) => key === selection) ?? categories[0];
   const hasCategories = categories.length > 0;
 
   useEffect(() => {
     const selectFromHash = () => {
-      const key = workOfferingKeys.find((key) => window.location.hash === `#${offeringTabId(key)}`);
-      setSelection(key);
+      setSelection(categoryFromHash());
     };
-    const initial = requestAnimationFrame(selectFromHash);
+    const initial = requestAnimationFrame(() => {
+      const key = categoryFromHash();
+      setSelection(key);
+      setInitialFragment(key);
+    });
     window.addEventListener("hashchange", selectFromHash);
     return () => {
       cancelAnimationFrame(initial);
@@ -74,7 +87,30 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
     return () => observer.disconnect();
   }, [hasCategories]);
 
+  useEffect(() => {
+    const lists = explorer.current?.querySelectorAll(`.${styles.cards}`);
+    if (!lists || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.setAttribute("data-visible", "true");
+        observer.unobserve(target);
+      }
+    });
+    lists.forEach((list) => observer.observe(list));
+    return () => observer.disconnect();
+  }, [categories]);
+
   if (!active) return null;
+
+  function selectTab(key: OfferingKey) {
+    if (categoryFromHash() && window.location.hash !== `#${offeringTabId(key)}`) {
+      // Keep an existing category link current without jumping as the user moves between tabs.
+      window.history.replaceState(null, "", `#${offeringTabId(key)}`);
+    }
+    setSelection(key);
+  }
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const last = categories.length - 1;
@@ -88,37 +124,39 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
     }
     event.preventDefault();
     const category = categories[next];
-    setSelection(category.key);
+    selectTab(category.key);
     document.getElementById(offeringTabId(category.key))?.focus();
   }
 
   return (
     <section id="work-offerings" className={styles.section} aria-labelledby="work-offerings-title">
       <FragmentScroll id="work-offerings" />
-      <FragmentScroll id={offeringTabId(active.key)} />
+      {initialFragment && <FragmentScroll id={offeringTabId(initialFragment)} />}
       <div className="shell">
         <header className={styles.heading}>
           <div><p className="eyebrow">Compylo capabilities</p><h2 id="work-offerings-title">{title}</h2></div>
           <p>{text}</p>
         </header>
-        <div className={styles.explorer} data-seen={seen}>
+        <div className={styles.explorer} ref={explorer} data-seen={seen}>
           <div className={styles.tabRail}>
-          <div className={styles.filters} ref={tabList} role="tablist" aria-label="Offering categories"
-            style={{ "--tab-count": categories.length, "--tab-index": categories.indexOf(active) } as CSSProperties}>
-            {categories.map(({ key, title }, index) => {
-              const Icon = offeringIcons[key];
-              return (
-                <button type="button" role="tab" key={key} id={offeringTabId(key)} aria-selected={key === active.key} aria-controls={`offerings-${key}`}
-                  tabIndex={key === active.key ? 0 : -1} onClick={() => setSelection(key)} onKeyDown={(event) => handleTabKey(event, index)}>
-                  <Icon size={19} aria-hidden="true" /><span>{title}</span>
-                </button>
-              );
-            })}
-          </div>
+            <div className={styles.filters} ref={tabList} role="tablist" aria-label="Offering categories"
+              style={{ "--tab-count": categories.length, "--tab-index": categories.indexOf(active) } as CSSProperties}>
+              {categories.map(({ key, title }, index) => {
+                const Icon = offeringIcons[key];
+                return (
+                  <button type="button" role="tab" key={key} id={offeringTabId(key)} aria-selected={key === active.key} aria-controls={`offerings-${key}`}
+                    className={styles.category} data-category={key}
+                    tabIndex={key === active.key ? 0 : -1} onClick={() => selectTab(key)} onKeyDown={(event) => handleTabKey(event, index)}>
+                    <span className={styles.filterIcon}><Icon size={18} aria-hidden="true" /></span><span>{title}</span>
+                    <ArrowRight className={styles.filterArrow} size={15} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
           {categories.map(({ key, title, text, items }) => {
             return (
-              <div key={key} id={`offerings-${key}`} role="tabpanel" aria-labelledby={offeringTabId(key)} hidden={key !== active.key} className={styles.panel} data-category={key}>
+              <div key={key} id={`offerings-${key}`} role="tabpanel" aria-labelledby={offeringTabId(key)} hidden={key !== active.key} className={`${styles.panel} ${styles.category}`} data-category={key}>
                 <div className={styles.banner}>
                   <div className={styles.bannerCopy}>
                     <h3>{title}</h3>
@@ -129,7 +167,7 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
                 </div>
                 <ul className={styles.cards} role="list">
                   {items.map((item, index) => (
-                    <li key={index} className={styles.card}>
+                    <li key={index} className={styles.card} style={{ "--card-order": Math.min(index, 5) } as CSSProperties}>
                       <span className={styles.itemIcon}><Check size={15} aria-hidden="true" /></span>
                       <div><h4>{item.title}</h4><p>{item.text}</p></div>
                     </li>

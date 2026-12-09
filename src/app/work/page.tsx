@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, PanelsTopLeft } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, PanelsTopLeft } from "lucide-react";
 import { AmbientMotion } from "@/components/ambient-motion";
 import { CTA } from "@/components/cta";
 import { JsonLd } from "@/components/json-ld";
@@ -78,7 +78,7 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
                     <a href={`#${offeringTabId(key)}`}>
                       <span className={styles.directoryIcon}><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
                       <span className={styles.directoryCopy}><strong>{title}</strong><small>{items.slice(0, 2).map(({ title }) => title).join(" · ")}</small></span>
-                      <ArrowUpRight className={styles.directoryArrow} size={17} aria-hidden="true" />
+                      <span className={styles.directoryArrow} aria-hidden="true"><ArrowRight size={16} /></span>
                     </a>
                   </li>;
                 })}

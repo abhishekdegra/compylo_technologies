@@ -74,6 +74,22 @@
 .cardActions { margin-top: auto; }
 .cardActions :global(.button) { min-height: 44px; padding-inline: 12px; background: #155e51; border-color: #155e51; color: #fff; font-size: .85rem; }
 .cardActions :global(.button:hover) { background: #104b43; }
+.discussArrow {
+  flex: none;
+  rotate: var(--discuss-angle, -34deg);
+  transform-origin: center;
+  transform-box: view-box;
+}
+.cardActions a:is(:focus-visible, :active) .discussArrow {
+  --discuss-angle: 0deg;
+  --discuss-travel: 3px;
+}
+@media (hover: hover) {
+  .serviceCard:hover .discussArrow {
+    --discuss-angle: 0deg;
+    --discuss-travel: 3px;
+  }
+}
 .exampleLink { color: var(--studio-service-ink); text-decoration: underline; font-size: .85rem; }
 .details { width: 100%; margin: 0 0 8px; border-top: 1px solid #dbe8e6; color: var(--studio-service-ink); }
 .details summary { width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; font-size: .9rem; font-weight: 800; }
@@ -131,8 +147,10 @@
   .serviceCard[data-revealed] { animation: reveal .36s cubic-bezier(.23,.7,.22,1); }
   .serviceCard[data-revealed]:nth-child(3n+2) { animation-delay: .04s; }
   .serviceCard[data-revealed]:nth-child(3n) { animation-delay: .08s; }
-  .cardActions svg { transition: transform .22s ease; }
-  .cardActions a:hover svg { transform: translate(2px, -2px); }
+  .discussArrow {
+    translate: var(--discuss-travel, 0px) 0;
+    transition: rotate .38s cubic-bezier(.22,.85,.35,1.32), translate .38s cubic-bezier(.22,.85,.35,1.32);
+  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .serviceCard:hover { transform: translateY(-3px); }

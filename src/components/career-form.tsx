@@ -2,6 +2,7 @@
 
 import { BotCheck, resetBotCheck } from "@/components/bot-check";
 import { BrandSpinner, FormResultBanner, FormSubmittingPanel } from "@/components/form-status";
+import { FragmentScroll } from "@/components/fragment-scroll";
 
 import { FormEvent, useState } from "react";
 import { FileUp } from "lucide-react";
@@ -35,18 +36,17 @@ export function CareerForm({ jobs, defaultPosition = "" }: { jobs: PublicJob[]; 
   const isLoading = state.type === "loading";
 
   return (
-    <form method="post" className="form-card form-card-compact" onSubmit={submit} id="apply" data-submitting={isLoading || undefined}>
-      <h2>Apply to Compylo.</h2>
-      <p>Share the essentials. A PDF résumé is ideal and must be under 4 MB.</p>
+    <form method="post" encType="multipart/form-data" className="form-card form-card-compact" onSubmit={submit} aria-labelledby="apply-title" data-submitting={isLoading || undefined}>
+      <FragmentScroll id="apply" />
       <div className="form-grid">
         <div className="field full"><label htmlFor="position">Position *</label><select id="position" name="position" required defaultValue={defaultPosition}><option value="" disabled>Choose a role</option>{jobs.map((job) => <option key={job.id} value={job.title}>{job.title}</option>)}<option>General application</option></select></div>
-        <div className="field"><label htmlFor="candidate-name">Full name *</label><input id="candidate-name" name="name" autoComplete="name" required /></div>
-        <div className="field"><label htmlFor="candidate-email">Email *</label><input id="candidate-email" name="email" type="email" autoComplete="email" required /></div>
-        <div className="field"><label htmlFor="candidate-phone">Phone *</label><input id="candidate-phone" name="phone" type="tel" autoComplete="tel" required /></div>
+        <div className="field"><label htmlFor="candidate-name">Full name *</label><input id="candidate-name" name="name" autoComplete="name" minLength={2} maxLength={100} required /></div>
+        <div className="field"><label htmlFor="candidate-email">Email *</label><input id="candidate-email" name="email" type="email" autoComplete="email" maxLength={160} required /></div>
+        <div className="field"><label htmlFor="candidate-phone">Phone *</label><input id="candidate-phone" name="phone" type="tel" autoComplete="tel" maxLength={20} required /></div>
         <div className="field"><label htmlFor="experience">Experience *</label><select id="experience" name="experience" defaultValue="" required><option value="" disabled>Select experience</option><option>0–1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option></select></div>
         <div className="field full"><label htmlFor="resume">Résumé (PDF, max 4 MB) *</label><input id="resume" name="resume" type="file" accept=".pdf,application/pdf" required /></div>
         <div className="honeypot" aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
-        <div className="field full"><label htmlFor="candidate-message">A short note</label><textarea id="candidate-message" name="message" placeholder="Tell us what kind of work excites you." /></div>
+        <div className="field full"><label htmlFor="candidate-message">A short note (optional)</label><textarea id="candidate-message" name="message" placeholder="Tell us what kind of work excites you." maxLength={1500} /></div>
       </div>
       <BotCheck action="applications" />
       <div className="form-footer">

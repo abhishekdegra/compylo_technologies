@@ -113,34 +113,35 @@
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding-block: clamp(120px, 14svh, 170px) 72px;
-  overflow: hidden;
+  padding-block: var(--site-header-height) 28px;
+  overflow: clip;
   background:
-    radial-gradient(ellipse at 72% 24%, rgba(128, 207, 255, .28), transparent 56%),
-    radial-gradient(ellipse at 25% 82%, rgba(21, 118, 200, .1), transparent 52%),
-    linear-gradient(160deg, #ffffff 15%, #f1f8ff 100%);
+    radial-gradient(ellipse at 50% 51%, #d3ebff, transparent 54%),
+    linear-gradient(150deg, #fbfdff, #eaf4ff);
 }
-.route-loading-backdrop {
+.route-loading::before {
+  content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background-image: linear-gradient(#6ca3d61c 1px, transparent 1px), linear-gradient(90deg, #6ca3d61c 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse at 50% 48%, #000 18%, transparent 72%);
+  background: radial-gradient(circle, #4482bc47 1px, transparent 1.3px) center / 20px 20px;
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 8%, transparent 71%);
 }
 .route-loading-inner {
   display: grid;
   justify-items: center;
-  gap: 16px;
-  text-align: center;
+  gap: 23px;
 }
 .route-loading-stage {
   position: relative;
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 88px;
+  width: clamp(106px, 18vw, 132px);
+  aspect-ratio: 1;
+  border: 1px solid #a9cbea;
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px #c7e0f445, inset 0 0 28px #5fb3ed30;
 }
 .route-loading-ring {
   position: absolute;
@@ -148,50 +149,58 @@
   pointer-events: none;
 }
 .route-loading-ring-outer {
-  inset: 0;
-  padding: 2px;
-  background: conic-gradient(from 0deg, #0b66b1, #7ad3ff 42%, transparent 60%, transparent);
+  inset: -1px;
+  padding: 3px;
+  background: conic-gradient(from 15deg, transparent 15%, #177bc0 36%, #88d6ff 46%, transparent 48% 65%, #166cba 86%, #d4f3ff 98%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: route-ring-spin 1.3s linear infinite;
 }
 .route-loading-ring-inner {
-  inset: 10px;
-  border: 1px dashed rgba(13, 103, 177, .35);
-  animation: route-ring-spin 4.4s linear infinite reverse;
+  inset: 9px;
+  border: 1px solid #7cb5dd60;
+  border-inline-color: #389bd0b0;
 }
 .route-loading-core {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 1px solid rgba(188, 232, 255, .52);
-  border-radius: 17px;
-  background: radial-gradient(ellipse at 50% 35%, #1d5796, #081c36 74%);
-  box-shadow: 0 12px 28px rgba(8, 35, 70, .24), inset 0 1px 0 rgba(255, 255, 255, .28);
+  width: 58%;
+  aspect-ratio: 1;
+  border: 1px solid #6199c9;
+  border-radius: 25%;
+  background: radial-gradient(ellipse at 28% 12%, #3473ac, #0e294a 76%);
+  box-shadow: 0 12px 25px #14355152, inset 0 1px #d0eaff70;
 }
 .route-loading-core img {
-  width: 31px;
+  width: 68%;
   height: auto;
-  filter: drop-shadow(0 2px 6px rgba(90, 198, 255, .45));
+  filter: drop-shadow(0 2px 5px #74ceff63);
 }
-.route-loading-copy {
-  display: grid;
-  gap: 3px;
+.route-loading-track {
+  position: relative;
+  width: 78px;
+  height: 3px;
+  overflow: clip;
+  border-radius: 999px;
+  background: #b6d5ee;
 }
-.route-loading-kicker {
-  color: var(--accent);
-  font: 700 .66rem/1 "Space Grotesk", sans-serif;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+.route-loading-track::after {
+  content: "";
+  position: absolute;
+  inset: 0 28%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #196bb1, #62bdf0);
 }
-.route-loading-label {
-  color: #21405e;
-  font: 600 .95rem/1.3 "Space Grotesk", sans-serif;
-  letter-spacing: -.02em;
+@media (prefers-reduced-motion: no-preference) {
+  .route-loading-inner { animation: route-loader-enter .25s cubic-bezier(.22,.72,.25,1) both; }
+  .route-loading-ring-outer { animation: route-ring-spin 1.45s linear infinite; }
+  .route-loading-ring-inner { animation: route-ring-spin 4s linear infinite reverse; }
+  .route-loading-track::after { animation: route-track-sweep 1.45s ease-in-out infinite; }
 }
+@keyframes route-ring-spin { to { rotate: 1turn; } }
+@keyframes route-loader-enter { from { opacity: .65; scale: .94; } }
+@keyframes route-track-sweep { from { translate: -170% 0; } to { translate: 170% 0; } }
 progress.route-loading-progress {
   appearance: none;
   border: 0 solid;
@@ -222,8 +231,6 @@ progress.route-loading-progress::-moz-progress-bar {
 progress.route-loading-progress:indeterminate {
   --progress-bar-animation: progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite ease-in-out;
 }
-@keyframes route-ring-spin { to { rotate: 1turn; } }
-@keyframes route-loader-enter { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
 @keyframes progress-bar-indeterminate {
   from, to {
     inline-size: var(--progress-bar-indeterminate-size);
@@ -232,12 +239,7 @@ progress.route-loading-progress:indeterminate {
   from { translate: -100%; }
   to { translate: 100cqi; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .route-loading-inner { animation: route-loader-enter .2s ease-out both; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .route-loading-ring-outer { animation-duration: 8s; }
-  .route-loading-ring-inner { animation-duration: 14s; }
   progress.route-loading-progress { --progress-bar-indeterminate-animation-duration: 10s; }
 }
 .menu-toggle,.mobile-menu-close {

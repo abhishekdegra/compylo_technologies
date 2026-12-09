@@ -24,15 +24,15 @@ export function WorkHandoffs({ title, text, items }: { title: string; text: stri
   const canReplay = stages.length > 1;
 
   useEffect(() => {
-    const target = board.current;
+    const target = board.current?.querySelector("li");
     if (!canReplay || !target || !("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < 0.5) return;
+      if (!entry.isIntersecting) return;
       setPlay((current) => current || 1);
       observer.disconnect();
-    }, { threshold: 0.5 });
+    }, { threshold: 0.25 });
     observer.observe(target);
     return () => observer.disconnect();
   }, [canReplay]);

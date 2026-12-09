@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { CTA } from "@/components/cta";
 import { JsonLd } from "@/components/json-ld";
 import { ProjectPathPicker } from "@/components/project-path-picker";
@@ -86,7 +86,7 @@ export default async function ServicesPage() {
                       )}
                       <div className={styles.cardActions}>
                         <Link href={`/contact?service=${encodeURIComponent(service.slug)}#project-brief`} className="button"
-                          aria-label={`Discuss ${service.title}`}>Discuss this service <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                          aria-label={`Discuss ${service.title}`}>Discuss this service <ArrowRight className={styles.discussArrow} size={15} aria-hidden="true" /></Link>
                         {example && <Link href={`/work?concept=${example}#work-concepts`} className={styles.exampleLink}
                           aria-label={`See an interactive example for ${service.title}`}>See an example</Link>}
                         {handoverExample && <Link href="/about#sample-handover" className={styles.exampleLink}

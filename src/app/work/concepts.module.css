@@ -1,0 +1,158 @@
+.concepts {
+  --concept-mint: #a5ead7;
+  --concept-ease: cubic-bezier(.22,.72,.25,1);
+  width: min(100%, 1160px);
+  margin-inline: auto;
+  scroll-margin-top: var(--header-scroll-offset);
+}
+
+.conceptIntro { display: grid; gap: 8px; margin-bottom: clamp(16px, 2.2vw, 28px); }
+.conceptIntro h2 { margin: 0; color: #122b40; font-size: clamp(1.85rem, 4.1vw, 3.65rem); text-wrap: balance; overflow-wrap: anywhere; }
+.conceptIntro p { max-width: 62ch; margin: 0; color: #405b68; line-height: 1.55; }
+.conceptIntro .conceptEyebrow { color: var(--studio-service-ink); font-size: .75rem; }
+
+.conceptTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--studio-service-edge);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: #edf5f3;
+}
+.conceptTabs label { flex: 1 1 0; min-width: 0; cursor: pointer; }
+.conceptTabs label > span {
+  display: flex;
+  min-height: 46px;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #285149;
+  font-size: clamp(.72rem, 1.6vw, .9rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+.conceptTabs svg, .projectLink svg, .architectureCopy button svg { flex: none; }
+.conceptTabs input:checked + span { background: #153c41; color: #e5fff7; box-shadow: 0 3px 9px #102b382c; }
+.conceptTabs input:focus-visible + span, .slots input:focus-visible + span { outline: 2px solid #187d68; outline-offset: 2px; }
+
+.conceptStage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: 'caption preview' 1fr 'footer preview' 1fr / minmax(0,.72fr) minmax(0,1.28fr);
+  column-gap: clamp(22px, 4vw, 58px);
+  row-gap: 20px;
+  min-height: 385px;
+  padding: clamp(22px, 4.3vw, 60px);
+  border: 1px solid #36575f;
+  border-radius: 0 0 var(--studio-service-radius) var(--studio-service-radius);
+  background: radial-gradient(ellipse at 90% 12%, #245b62, transparent 68%), var(--studio-service-navy);
+  box-shadow: 0 22px 44px #102c431f;
+  color: #edfff9;
+}
+.conceptStage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(#c0f7f01c 1px, transparent 1px), linear-gradient(90deg, #c0f7f01c 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 80% 38%, #000, transparent 72%);
+}
+.conceptStage[data-kind="mobile"] { background: radial-gradient(ellipse at 78% 3%, #285977, transparent 70%), var(--studio-service-navy); }
+.conceptStage[data-kind="operations"] { background: radial-gradient(ellipse at 90% 12%, #276763, transparent 68%), var(--studio-service-navy); }
+.conceptCaption { grid-area: caption; align-self: end; min-width: 0; }
+.conceptCaption h3 { margin: 0 0 10px; font-size: clamp(1.5rem, 2.8vw, 2.7rem); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; }
+.conceptCaption p { max-width: 42ch; margin: 0; color: #c6dbdf; line-height: 1.58; overflow-wrap: anywhere; }
+.stageFooter { grid-area: footer; align-self: start; display: grid; justify-items: start; gap: 11px; }
+.stageFooter p { margin: 0; color: #b1ccd1; font-size: .78rem; line-height: 1.45; }
+.projectLink { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 13px; border-radius: 8px; background: var(--concept-mint); color: #112f38; font-size: .85rem; font-weight: 800; }
+.projectLink:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.preview { grid-area: preview; align-self: center; display: grid; justify-items: center; min-width: 0; }
+.preview :is(button,select):focus-visible { outline: 2px solid #2d927a; outline-offset: 2px; }
+.fallback { display: grid; gap: 8px; padding-block: 16px; border-bottom: 1px solid var(--studio-service-edge); }
+.fallback :is(h3,p) { margin: 0; }
+.fallback a { display: flex; align-items: center; min-height: 44px; color: var(--studio-service-ink); text-decoration: underline; }
+
+.browser, .operationsDemo { width: 100%; min-width: 0; overflow: hidden; border: 1px solid #93beb6; border-radius: 15px; background: #eff7f5; color: #183c43; box-shadow: 0 14px 36px #0719239c; }
+.browserBar { position: relative; display: flex; justify-content: center; align-items: center; min-height: 39px; padding-inline: 38px; font-size: .79rem; font-weight: 800; }
+.browserBar > span:first-child { position: absolute; inset-inline-start: 12px; display: flex; gap: 4px; }
+.browserBar i { width: 6px; aspect-ratio: 1; border-radius: 50%; background: #61857e; }
+.architecture { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(235px, 25vw, 305px); padding: clamp(15px, 2.7vw, 34px); }
+.architecture img { z-index: -2; object-fit: cover; object-position: 57% 54%; }
+.architecture::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(95deg, #201207ed 0%, #201207a3 48%, #20120712 92%); }
+.architecture[data-step="enquiry"]::before { background: linear-gradient(95deg, #201207ef, #201207ab 65%, #2012074d); }
+.architectureCopy { max-width: min(100%, 29ch); color: #fff8e9; }
+.architectureCopy strong { display: block; margin-bottom: 10px; font: 600 clamp(1.7rem, 3.6vw, 3.1rem)/.98 Georgia,serif; letter-spacing: -.04em; }
+.architectureCopy p { margin: 0 0 8px; color: #fff4e4; font-size: .82rem; line-height: 1.45; }
+.architectureCopy button, .architectureCopy select { min-height: 44px; max-width: 100%; padding: 6px 10px; border: 1px solid #fbefda; border-radius: 7px; color: #3e281b; background: #fff7e7; font-size: .8rem; font-weight: 800; }
+.architectureCopy button { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.architectureCopy select { display: block; width: 100%; margin-bottom: 7px; }
+.architectureCopy .back { margin-inline-start: 4px; border-color: transparent; color: #fff7e7; background: transparent; text-decoration: underline; }
+
+.bookingDemo { display: grid; justify-items: center; width: 100%; }
+.phone { width: min(100%, 310px); padding: 15px; border: 5px solid #436d83; border-radius: 25px; background: #f8fcfc; color: #153344; box-shadow: 0 18px 42px #061726a1; }
+.phoneHeader { display: flex; align-items: center; gap: 9px; padding-bottom: 9px; border-bottom: 1px solid #d8e5e7; }
+.phoneHeader strong, .phoneHeader div > span { display: block; }
+.phoneHeader div > span, .bookingNote { color: #496678; font-size: .76rem; }
+.appIcon { display: grid; place-items: center; width: 36px; aspect-ratio: 1; border-radius: 9px; background: #dcefea; color: #1a5f51; }
+.bookingProgress { display: block; width: 100%; height: 5px; margin-top: 11px; accent-color: #207966; }
+.phoneTitle { margin: 10px 0 8px; font-weight: 800; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; min-width: 0; border: 0; margin: 0 0 9px; padding: 0; }
+.slots label { cursor: pointer; }
+.slots:disabled label { cursor: default; }
+.slots label span { display: grid; place-items: center; min-height: 44px; padding: 2px; border-radius: 7px; border: 1px solid #c2d9df; color: #203f58; background: #edf6f7; font-size: .78rem; font-weight: 700; }
+.slots input:checked + span { background: #d1eee6; border-color: #629789; color: #12433c; }
+.phone button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; border: 0; border-radius: 8px; color: #fff; background: #1a5f51; cursor: pointer; font-size: .83rem; font-weight: 800; }
+.bookingNote { margin: 8px 0 0; line-height: 1.4; }
+
+.operationsDemo { max-width: 540px; min-height: 258px; }
+.operationsTop { display: flex; gap: 9px; align-items: center; padding: 13px 14px; color: #e3fff6; background: #143f3e; }
+.operationsFilters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 4px; }
+.operationsFilters button { min-height: 44px; padding: 4px 9px; border: 1px solid #bfd8cf; border-radius: 7px; color: #264f48; background: #edf7ef; cursor: pointer; font-size: .8rem; font-weight: 800; }
+.operationsFilters button[aria-pressed="true"] { color: #fff; background: #24665d; border-color: #24665d; }
+.operationsDemo ul { padding: 3px 12px 10px; margin: 0; list-style: none; }
+.operationsDemo li { display: flex; gap: 5px; justify-content: space-between; align-items: center; min-height: 45px; border-bottom: 1px solid #d6e7db; font-size: .82rem; line-height: 1.35; }
+.operationsDemo li span:first-child { display: flex; align-items: center; gap: 6px; }
+.operationsDemo li svg { flex: none; color: #497b70; }
+.operationsDemo li span:last-child { flex: none; color: #674018; background: #f6eacb; border-radius: 5px; padding: 3px 5px; font-size: .72rem; font-weight: 800; }
+.operationsDemo li span[data-ready="true"] { color: #215a44; background: #dceee0; }
+
+@media (max-width: 760px) {
+  .conceptStage { grid-template: 'caption' auto 'preview' auto 'footer' auto / minmax(0, 1fr); row-gap: 14px; padding: clamp(13px, 3.6vw, 25px); }
+  .conceptCaption h3 { margin-bottom: 6px; }
+  .conceptCaption p { font-size: .89rem; }
+  .preview { min-height: 275px; align-items: center; }
+  .architectureCopy { max-width: 26ch; }
+  .operationsDemo li svg { display: none; }
+}
+@media (max-width: 360px) { .conceptTabs svg { display: none; } }
+@media (hover: hover) {
+  .conceptTabs label:hover input:not(:checked) + span { border-color: #89aa9f; }
+  .projectLink:hover { background: #c5f7e6; }
+  .architectureCopy button:not(.back):hover { background: #f8dfbc; }
+  .phone button:hover { background: #114a40; }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .preview > div { animation: preview-in .32s var(--concept-ease); }
+  .operationsDemo li { animation: preview-in .26s var(--concept-ease); }
+  .operationsDemo li:nth-child(2) { animation-delay: .05s; }
+  .operationsDemo li:nth-child(3) { animation-delay: .1s; }
+  .projectLink svg { transition: transform .24s var(--concept-ease); }
+  .projectLink:is(:hover,:focus-visible) svg { transform: translate(2px, -2px); }
+}
+@keyframes preview-in { from { opacity: .65; transform: translateY(7px); } }
+@media (scripting: none) {
+  .conceptTabs, .preview button, .preview select { display: none; }
+  .conceptStage { border-radius: var(--studio-service-radius); }
+}
