@@ -38,14 +38,25 @@ export default async function AboutPage() {
           </div>
           <figure className={styles.studio}>
             <div className={styles.blueprint} aria-hidden="true">
-              <span className={styles.orbit} />
+              <span className={styles.radarPulse} />
+              <span className={styles.orbit}>
+                <i className={styles.orbitDot} />
+              </span>
+              <span className={styles.orbitInner}>
+                <i className={styles.orbitDotAlt} />
+              </span>
               <div className={styles.assembly}>
                 <div className={`${styles.layer} ${styles.foundation}`} />
                 <div className={`${styles.layer} ${styles.middle}`} />
                 <div className={`${styles.layer} ${styles.surface}`}><Code2 size={58} strokeWidth={1.25} /></div>
               </div>
+              <span className={`${styles.blueprintTag} ${styles.tagTop}`}>Architecture</span>
+              <span className={`${styles.blueprintTag} ${styles.tagBottom}`}>Production</span>
             </div>
-            <figcaption><blockquote>Software should make the work simpler.</blockquote><p><MapPin size={15} aria-hidden="true" /> Founded in Jaipur, 2026</p></figcaption>
+            <figcaption>
+              <blockquote>Software should make the work simpler.</blockquote>
+              <p><span className={styles.liveDot} aria-hidden="true" /><MapPin size={15} aria-hidden="true" /> Founded in Jaipur, 2026</p>
+            </figcaption>
           </figure>
         </div>
       </section>
