@@ -1,6 +1,6 @@
 import type { WebsiteSection } from "./website-sections";
 
-const exampleKinds = ["website", "mobile", "operations"] as const;
+const exampleKinds = ["website", "mobile", "operations", "ecommerce", "ai-assistant", "growth"] as const;
 export type WorkExampleKind = (typeof exampleKinds)[number];
 
 export function enabledWorkExample(section: WebsiteSection, kind: unknown) {

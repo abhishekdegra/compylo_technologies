@@ -47,7 +47,7 @@ const presentations = {
     label: "Growth", tone: "gold", stages: ["Audit & position", "Launch campaigns", "Scale & optimise"],
     fit: { audience: "Brands, e-commerce stores and businesses ready to scale leads, sales and social presence.",
       delivery: "Full-funnel ad campaigns, e-commerce operations, social calendars, SEO and clear ROAS reporting.",
-      milestone: "Audit your store, social channels and ad accounts, then launch priority growth campaigns.", example: "website" },
+      milestone: "Audit your store, social channels and ad accounts, then launch priority growth campaigns.", example: "growth" },
   },
 } satisfies Record<string, ServicePresentation>;
 
