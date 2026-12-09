@@ -11,6 +11,8 @@ import { buildServiceEntity, buildServiceMetadata, getInnerPageJsonLd } from "@/
 import { getServicePresentation } from "@/lib/service-presentation";
 import { absoluteUrl } from "@/lib/site";
 import { getWebsiteSections } from "@/lib/website-settings";
+import styles from "../services.module.css";
+import { ServiceVisual } from "../service-visual";
 
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -39,6 +41,7 @@ export default async function ServiceDetailPage({ params }: PageProps<"/services
   return (
     <>
       <JsonLd data={structuredData} />
+      <div className={styles.detail}>
       <PageHero
         eyebrow={service.eyebrow || "Service capability"}
         title={service.title}
@@ -53,7 +56,8 @@ export default async function ServiceDetailPage({ params }: PageProps<"/services
           </>
         )}
         aside={(
-          <aside className="studio-manifesto">
+          <aside className={`studio-manifesto ${styles.detailPreview}`}>
+            <ServiceVisual slug={service.slug} className={styles.detailVisual} />
             <ServiceIcon name={service.icon} size={34} />
             <p>{fit ? fit.delivery : service.summary}</p>
             <ul>
@@ -107,9 +111,10 @@ export default async function ServiceDetailPage({ params }: PageProps<"/services
         </div>
       </section>
 
-      {sections.servicesCta.enabled && (
+      {sections.servicesCta.enabled && <div className={styles.closing}>
         <CTA title={sections.servicesCta.title} text={sections.servicesCta.text} variant="capabilities" />
-      )}
+      </div>}
+      </div>
     </>
   );
 }
