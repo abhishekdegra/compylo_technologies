@@ -1,0 +1,48 @@
+.portfolio { scroll-margin-top: var(--header-scroll-offset); background: linear-gradient(180deg, #e9f2ef, #f9fbfa 58%, #fff); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); }
+.project { position: relative; isolation: isolate; min-width: 0; overflow: clip; border: 1px solid var(--studio-service-edge); border-radius: var(--studio-service-radius); background: #fff; box-shadow: var(--studio-service-shadow); }
+.project:focus-within { border-color: #72a99e; }
+.media { position: relative; isolation: isolate; display: grid; place-items: center; overflow: clip; aspect-ratio: 16 / 9; color: var(--studio-service-mint); background: radial-gradient(ellipse at 74% 25%, #4e827d55, transparent 74%), var(--studio-service-aurora); }
+.media::before { position: absolute; z-index: -1; inset: 0; content: ""; background: radial-gradient(circle, #c7eee750 1px, transparent 1.25px) center / 18px 18px; mask-image: radial-gradient(ellipse, #000, transparent 74%); }
+.placeholder { position: relative; display: grid; place-items: center; width: clamp(75px, 32%, 154px); aspect-ratio: 1; isolation: isolate; border: 1px solid #89c6c884; border-radius: 20%; background: linear-gradient(145deg, #27566b, #122d42); box-shadow: 0 14px 30px #07152967; }
+.placeholder::before, .placeholder::after { position: absolute; inset: 0; z-index: -1; border: 1px solid #abe1dc58; border-radius: inherit; content: ""; }
+.placeholder::before { transform: rotate(-13deg) scale(1.17); }
+.placeholder::after { transform: rotate(10deg) scale(1.32); opacity: .45; }
+.media img { object-fit: cover; }
+.media:has(img)::after { position: absolute; inset: auto 0 0; height: 35%; content: ""; pointer-events: none; background: linear-gradient(transparent, #071b3047); }
+.copy { min-width: 0; padding: clamp(16px, 2.4vw, 32px); overflow-wrap: anywhere; }
+.copy :global(.studio-kicker) { color: var(--studio-service-ink); }
+.copy h3 { margin: 0 0 9px; font-size: clamp(1.36rem, 2.15vw, 1.8rem); }
+.copy > p:not(:global(.studio-kicker)), .details p { margin-bottom: 12px; color: #3a5568; line-height: 1.58; }
+.copy :global(.studio-tags) { margin-block: 11px 5px; }
+.copy :global(.studio-tags li) { background: #eef6f3; color: #264e48; border-color: #d2e5df; }
+.details { color: var(--studio-service-ink); border-top: 1px solid var(--studio-service-edge); margin-top: 12px; }
+.details summary { width: fit-content; min-height: 44px; padding-block: 9px; font-weight: 800; cursor: pointer; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: var(--studio-service-ink); text-decoration: underline; text-underline-offset: 3px; }
+.link svg { flex: none; }
+.copy :is(summary,a):focus-visible { outline: 2px solid var(--studio-service-ink); outline-offset: 3px; }
+.project:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); align-items: center; }
+.project:first-child .media { height: 100%; min-height: clamp(210px, 28vw, 365px); }
+.project:first-child .copy h3 { font-size: clamp(1.65rem, 3vw, 2.8rem); }
+@media (min-width: 961px) {
+  .grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project:last-child:nth-child(3n + 2) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+}
+@media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .grid, .project:first-child { grid-template-columns: minmax(0, 1fr); }
+  .project:first-child .media { min-height: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project[data-revealed] .copy { animation: reveal .42s cubic-bezier(.22,.72,.25,1); }
+  .project[data-revealed]:nth-child(3n + 2) .copy { animation-delay: .05s; }
+  .project[data-revealed]:nth-child(3n) .copy { animation-delay: .1s; }
+}
+@media (hover: hover) { .project:hover { border-color: #72a99e; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project:hover::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; background: radial-gradient(circle 190px at var(--spot-x, 50%) var(--spot-y, 40%), #98dfc434, transparent 78%); }
+  .media img, .link svg { transition: transform .42s cubic-bezier(.22,.72,.25,1); }
+  .project:is(:hover,:focus-within) .media img { transform: scale(1.045); }
+  .link:is(:hover,:focus-visible) svg { transform: translate(2px,-2px); }
+}
+@keyframes reveal { from { opacity: .74; transform: translateY(14px); } }

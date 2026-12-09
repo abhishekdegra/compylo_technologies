@@ -13,6 +13,7 @@ import { workOfferingKeys } from "@/lib/work-offerings";
 import { OfferingsExplorer } from "./offerings-explorer";
 import { offeringIcons, offeringTabId } from "./offering-navigation";
 import styles from "./work.module.css";
+import { ProjectPortfolio } from "./project-portfolio";
 
 export function generateMetadata() {
   return buildPageMetadata("work");
@@ -40,9 +41,9 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
   const showConcepts = sections.workConcepts.enabled && sections.workConcepts.items.some(({ enabled }) => enabled);
   const [featured] = projects;
   const selectedConcept = enabledWorkExample(sections.workConcepts, query.concept);
-  const conceptServices = showConcepts && (!featured || selectedConcept) ? await getServices() : [];
+  const conceptServices = showConcepts ? await getServices() : [];
   const conceptSlugs = conceptServices.map(({ slug }) => slug);
-  const conceptId = selectedConcept ? "work-concepts" : "work-examples";
+  const conceptId = selectedConcept || featured ? "work-concepts" : "work-examples";
   const showWork = Boolean(featured) || showConcepts;
   const offeringCategories = workOfferingKeys.flatMap((key) => {
     const category = sections[key];
@@ -50,7 +51,6 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
     return category.enabled && items.length ? [{ ...category, key, items }] : [];
   });
   const showOfferings = sections.workOfferings.enabled && offeringCategories.length > 0;
-  const showConceptDemo = showConcepts && (!featured || !!selectedConcept);
   const structuredData = await getInnerPageJsonLd({
     crumbs: [{ name: "Home", path: "/" }, { name: "Work", path: "/work" }],
   });
@@ -95,32 +95,8 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
         </div>
       </section>
       {showOfferings && <OfferingsExplorer title={sections.workOfferings.title} text={sections.workOfferings.text} categories={offeringCategories} />}
-      {projects.length ? (
-        <section className={`section ${styles.portfolio}`} id="work-examples" aria-labelledby="selected-projects-title">
-          <div className="shell">
-            <h2 id="selected-projects-title" className="studio-title">Selected projects.</h2>
-            <div className="project-grid studio-projects">
-              {projects.map((project) => (
-                <article className="project-card" key={project.id} data-featured={project.featured}>
-                  <div className={`project-visual ${styles.projectImage}`}>
-                    {project.imageUrl ? <Image src={project.imageUrl} alt={`${project.title} (${project.industry}) project preview`} width={1000} height={600} sizes="(max-width: 600px) 100vw, 50vw" /> :
-                      <div className="project-placeholder" aria-hidden="true"><PanelsTopLeft size={56} strokeWidth={1.3} /></div>}
-                  </div>
-                  <div className="project-copy">
-                    <p className="studio-kicker">{project.industry}</p>
-                    <h3>{project.title}</h3>
-                    <p>{project.summary}</p>
-                    <ul className="studio-tags">{project.services.map((service) => <li key={service}>{service}</li>)}</ul>
-                    {project.description && <details className="studio-disclosure"><summary>Project details</summary><p>{project.description}</p></details>}
-                    {project.projectUrl && <a href={project.projectUrl} target="_blank" rel="noreferrer" className="text-link" aria-label={`View ${project.title} project`}>View project</a>}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-      {showConceptDemo && <div className={`section ${styles.conceptSection}`}><div className="shell">
+      {projects.length > 0 && <ProjectPortfolio projects={projects} />}
+      {showConcepts && <div className={`section ${styles.conceptSection}`}><div className="shell">
         <WorkConcepts key={selectedConcept ?? "default"} section={sections.workConcepts} serviceSlugs={conceptSlugs} initialConcept={selectedConcept} id={conceptId} />
       </div></div>}
       {sections.workCta.enabled && <CTA title={sections.workCta.title} text={sections.workCta.text} variant="portfolio" />}
