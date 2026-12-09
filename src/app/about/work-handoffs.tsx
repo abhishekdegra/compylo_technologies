@@ -15,7 +15,7 @@ const handoffs = [
 const defaultTitle = "One team, from the first decision to handover.";
 
 export function WorkHandoffs({ title, text, items }: { title: string; text: string; items: SectionItem[] }) {
-  const [play, setPlay] = useState(0);
+  const [play, setPlay] = useState(1);
   const board = useRef<HTMLDivElement>(null);
   const stages = handoffs.flatMap((stage, index) => {
     const copy = items[index];

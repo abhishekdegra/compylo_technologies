@@ -64,8 +64,8 @@
   background: #fff;
   box-shadow: 0 9px 25px -13px #1f477357;
 }
-.stage:nth-child(2) { --delay: .92s; }
-.stage:nth-child(3) { --delay: 1.84s; }
+.stage:nth-child(2) { --delay: .95s; }
+.stage:nth-child(3) { --delay: 1.9s; }
 .stage[data-stage="build"] { --phase: 69 88 189; --art-ink: #3d54ad; }
 .stage[data-stage="handover"] { --phase: 12 125 121; --art-ink: #08706c; }
 
@@ -264,34 +264,38 @@
 .samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); align-items: start; gap: 10px; margin-top: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .stages[data-playing] .stage { animation: stage-receive .82s var(--ease) var(--delay); }
-  .stages[data-playing] .art { animation: art-receive .72s var(--ease) var(--delay); }
-  .stages[data-playing] .art::after { animation: diagram-ripple .74s var(--ease) var(--delay); }
-  .stages[data-playing] .connectorFill { animation: channel-fill .64s var(--ease) calc(var(--delay) + .28s) both; }
-  .stages[data-playing] .packet { animation: packet-transit .64s ease-in-out calc(var(--delay) + .28s) both; }
+  .stages[data-playing] .stage { animation: stage-receive 3.6s var(--ease) var(--delay) infinite; }
+  .stages[data-playing] .art { animation: art-receive 3.6s var(--ease) var(--delay) infinite; }
+  .stages[data-playing] .art::after { animation: diagram-ripple 3.6s var(--ease) var(--delay) infinite; }
+  .stages[data-playing] .connectorFill { animation: channel-fill 3.6s var(--ease) calc(var(--delay) + .28s) infinite both; }
+  .stages[data-playing] .packet { animation: packet-transit 3.6s ease-in-out calc(var(--delay) + .28s) infinite both; }
   .replay svg { transition: transform .37s var(--ease); }
   .replay:hover svg { transform: rotate(-35deg); }
 }
 
 @keyframes stage-receive {
-  38% { border-color: rgb(var(--phase) / .72); box-shadow: 0 0 0 3px rgb(var(--phase) / .12), 0 10px 28px rgb(var(--phase) / .21); }
+  0%, 26%, 100% { border-color: #bfd8ed; box-shadow: 0 9px 25px -13px #1f477357; }
+  10% { border-color: rgb(var(--phase) / .78); box-shadow: 0 0 0 3px rgb(var(--phase) / .14), 0 12px 30px rgb(var(--phase) / .24); }
 }
 @keyframes art-receive {
-  0% { transform: scale(.94) translateY(2px); }
-  39% { transform: scale(1.075) translateY(-2px); }
+  0%, 24%, 100% { transform: scale(1) translateY(0); }
+  9% { transform: scale(1.08) translateY(-3px); }
 }
 @keyframes diagram-ripple {
-  15% { opacity: .7; transform: scale(.95); }
-  100% { opacity: 0; transform: scale(1.65); }
+  0% { opacity: 0; transform: scale(.85); }
+  5% { opacity: .72; transform: scale(.96); }
+  23%, 100% { opacity: 0; transform: scale(1.68); }
 }
 @keyframes channel-fill {
-  from { scale: 0 1; transform-origin: left; }
-  to { scale: 1 1; transform-origin: left; }
+  0% { scale: 0 1; transform-origin: left; opacity: .2; }
+  18% { scale: 1 1; transform-origin: left; opacity: 1; }
+  26% { scale: 1 1; transform-origin: left; opacity: .45; }
+  34%, 100% { scale: 0 1; transform-origin: left; opacity: 0; }
 }
 @keyframes packet-transit {
   0% { left: 1px; opacity: 0; }
-  18%, 72% { opacity: 1; }
-  100% { left: calc(100% - 15px); opacity: 0; }
+  4%, 15% { opacity: 1; }
+  21%, 100% { left: calc(100% - 15px); opacity: 0; }
 }
 
 @media (max-width: 860px) {
