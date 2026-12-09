@@ -103,11 +103,11 @@ function WebsitePreview() {
           <button ref={primary} type={step === "enquiry" ? "submit" : "button"} onClick={() => {
             if (step === "preview") setStep("enquiry");
             if (step === "complete") { setProjectType(""); setStep("preview"); }
-          }}>
+          }} suppressHydrationWarning>
             {step === "enquiry" ? "Preview enquiry" : step === "complete" ? "Back to preview" : "Try the enquiry flow"}
             {step !== "complete" && <ArrowRight size={16} aria-hidden="true" />}
           </button>
-          {step === "enquiry" && <button className={styles.back} type="button" onClick={() => { setStep("preview"); primary.current?.focus(); }}>Back to preview</button>}
+          {step === "enquiry" && <button className={styles.back} type="button" onClick={() => { setStep("preview"); primary.current?.focus(); }} suppressHydrationWarning>Back to preview</button>}
         </form>
       </div>
     </div>
@@ -135,7 +135,7 @@ function BookingPreview() {
             </label>
           ))}
         </fieldset>
-        <button type="button" onClick={() => setConfirmed(!confirmed)}>
+        <button type="button" onClick={() => setConfirmed(!confirmed)} suppressHydrationWarning>
           {confirmed ? <><Check size={15} aria-hidden="true" /> Reset preview</> : "Confirm demo slot"}
         </button>
         <span className="sr-only" role="status">{confirmed ? `Demo slot confirmed at ${slot}. No real booking was made.` : ""}</span>
@@ -158,8 +158,8 @@ function OperationsPreview() {
     <div className={styles.operationsDemo}>
       <div className={styles.operationsTop}><LayoutDashboard size={19} aria-hidden="true" /><strong>Review queue</strong></div>
       <div className={styles.operationsFilters} role="group" aria-label="Filter demo tasks">
-        <button type="button" aria-pressed={!reviewOnly} onClick={() => setReviewOnly(false)}>All tasks</button>
-        <button type="button" aria-pressed={reviewOnly} onClick={() => setReviewOnly(true)}>Needs review</button>
+        <button type="button" aria-pressed={!reviewOnly} onClick={() => setReviewOnly(false)} suppressHydrationWarning>All tasks</button>
+        <button type="button" aria-pressed={reviewOnly} onClick={() => setReviewOnly(true)} suppressHydrationWarning>Needs review</button>
       </div>
       <p className="sr-only" role="status">{visibleTasks.length} sample tasks shown</p>
       <ul role="list">

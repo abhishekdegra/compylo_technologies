@@ -74,7 +74,7 @@ export function DeliverySteps({ items, note }: { items: SectionItem[]; note: Rea
             ref={(element) => { tabs.current[index] = element; }}
             aria-controls={`${base}-panel-${index}`} aria-selected={index === active}
             tabIndex={index === active ? 0 : -1} onClick={() => selectStage(index)}
-            onKeyDown={(event) => navigate(event, index)}>
+            onKeyDown={(event) => navigate(event, index)} suppressHydrationWarning>
             <span className="delivery-tab-icon"><Icon size={19} strokeWidth={1.7} aria-hidden="true" /></span>
             <span className="delivery-tab-label">{title}</span>
             <span className="delivery-tab-number" aria-hidden="true">0{index + 1}</span>
@@ -102,8 +102,8 @@ export function DeliverySteps({ items, note }: { items: SectionItem[]; note: Rea
         <p className="delivery-note">{note}</p>
         {steps.length > 1 && <div className="delivery-controls">
           <p className="sr-only" aria-live="polite">{steps[active].title}, stage {active + 1} of {steps.length}</p>
-          <button type="button" aria-label="Previous stage" onClick={() => selectStage(previous)}><ArrowLeft size={17} aria-hidden="true" /></button>
-          <button type="button" aria-label={`Next stage: ${steps[next].title}`} onClick={() => selectStage(next)}>
+          <button type="button" aria-label="Previous stage" onClick={() => selectStage(previous)} suppressHydrationWarning><ArrowLeft size={17} aria-hidden="true" /></button>
+          <button type="button" aria-label={`Next stage: ${steps[next].title}`} onClick={() => selectStage(next)} suppressHydrationWarning>
             <span>{steps[next].title}</span><ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>}

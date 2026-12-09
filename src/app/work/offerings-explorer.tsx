@@ -146,7 +146,7 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
                 return (
                   <button type="button" role="tab" key={key} id={offeringTabId(key)} aria-selected={key === active.key} aria-controls={`offerings-${key}`}
                     className={styles.category} data-category={key}
-                    tabIndex={key === active.key ? 0 : -1} onClick={() => selectTab(key)} onKeyDown={(event) => handleTabKey(event, index)}>
+                    tabIndex={key === active.key ? 0 : -1} onClick={() => selectTab(key)} onKeyDown={(event) => handleTabKey(event, index)} suppressHydrationWarning>
                     <span className={styles.filterIcon}><Icon size={18} aria-hidden="true" /></span><span>{title}</span>
                     <ArrowRight className={styles.filterArrow} size={15} aria-hidden="true" />
                   </button>

@@ -52,6 +52,7 @@ export function ServiceExplorer({ services }: { services: ExplorerService[] }) {
             tabIndex={service.id === key ? 0 : -1}
             onClick={() => setSelected(index)}
             onKeyDown={(event) => handleKeys(event, index)}
+            suppressHydrationWarning
           >
             <ServiceIcon name={icon} size={18} />
             <span>{label}</span>

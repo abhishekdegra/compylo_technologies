@@ -87,7 +87,7 @@ export function Header({ links, bookLabel, email }: { links: { href: string; lab
             <NavigationHint />
           </Link>}
           <button ref={menuToggle} type="button" className="menu-toggle" onClick={openMenu}
-            aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog" aria-label="Open menu">
+            aria-expanded={open} aria-controls="mobile-menu" aria-haspopup="dialog" aria-label="Open menu" suppressHydrationWarning>
             <Menu size={22} aria-hidden="true" />
           </button>
         </div>
@@ -97,7 +97,7 @@ export function Header({ links, bookLabel, email }: { links: { href: string; lab
         <div className="mobile-menu-panel">
           <div className="mobile-menu-top">
             <Logo onNavigate={closeMenu} />
-            <button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu"><X size={21} aria-hidden="true" /></button>
+            <button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu" suppressHydrationWarning><X size={21} aria-hidden="true" /></button>
           </div>
           {links.length > 0 && <nav aria-label="Mobile navigation">
             {links.map((item) => (
