@@ -114,9 +114,9 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
     process.exit(1);
   }
   const envFile = target === "neon" ? ".env.local" : ".env";
-  const dbUrl = loadEnvValue(envFile, "DATABASE_URL");
+  const dbUrl = loadEnvValue(envFile, "DIRECT_URL") || loadEnvValue(envFile, "DATABASE_URL");
   if (!dbUrl) {
-    console.error(`DATABASE_URL not found in ${envFile}`);
+    console.error(`DIRECT_URL or DATABASE_URL not found in ${envFile}`);
     process.exit(1);
   }
   const prisma = new PrismaClient({ datasources: { db: { url: dbUrl } } });
