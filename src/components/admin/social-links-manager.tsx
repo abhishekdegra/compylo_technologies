@@ -22,9 +22,15 @@ import {
   type SocialPlatform,
 } from "@/lib/social";
 
-export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
-  const [items, setItems] = useState<PublicSocialLink[]>([]);
-  const [loading, setLoading] = useState(true);
+export function SocialLinksManager({
+  canDelete,
+  initialItems,
+}: {
+  canDelete: boolean;
+  initialItems?: PublicSocialLink[];
+}) {
+  const [items, setItems] = useState<PublicSocialLink[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(!initialItems);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<PublicSocialLink | null>(null);
@@ -36,17 +42,8 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
   const [message, setMessage] = useState("");
   const [banner, setBanner] = useState("");
 
-  async function load() {
-    setLoading(true);
-    const response = await fetch("/api/admin/social-links");
-    if (response.ok) {
-      const result = await response.json();
-      setItems(result.items ?? []);
-    }
-    setLoading(false);
-  }
-
   useEffect(() => {
+    if (initialItems) return;
     let active = true;
     void (async () => {
       const response = await fetch("/api/admin/social-links");
@@ -59,7 +56,16 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialItems]);
+
+  useEffect(() => {
+    if (!showForm) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeForm();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showForm]);
 
   function openForm(item?: PublicSocialLink) {
     setMessage("");
@@ -108,12 +114,17 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
     });
     const result = await response.json().catch(() => null);
     setSaving(false);
-    if (!response.ok) {
+    if (!response.ok || !result?.item) {
       setMessage(result?.message || "Could not save social link.");
       return;
     }
+    const saved = result.item as PublicSocialLink;
+    setItems((current) =>
+      editing
+        ? current.map((row) => (row.id === editing.id ? saved : row))
+        : [...current, saved].sort((a, b) => a.sortOrder - b.sortOrder),
+    );
     closeForm();
-    await load();
     setBanner(editing ? "Social link updated." : "Social link added.");
   }
 
@@ -129,9 +140,11 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
         isActive: !item.isActive,
       }),
     });
+    const result = await response.json().catch(() => null);
     setBusyId(null);
-    if (response.ok) {
-      await load();
+    if (response.ok && result?.item) {
+      const updated = result.item as PublicSocialLink;
+      setItems((current) => current.map((row) => (row.id === item.id ? updated : row)));
       setBanner(
         !item.isActive
           ? `${item.label} enabled on website.`
@@ -169,7 +182,11 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
     });
     setBusyId(null);
     if (response.ok) {
-      await load();
+      setItems((current) =>
+        current
+          .filter((row) => row.id !== item.id)
+          .map((row, index) => ({ ...row, sortOrder: index })),
+      );
       setBanner("Social link deleted.");
     } else {
       alert("Could not delete this social link.");
@@ -212,7 +229,7 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
           <LoaderCircle className="spin" aria-hidden="true" /> Loading social links…
         </div>
       ) : (
-        <div className="admin-table-wrap">
+        <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Social links">
           <table className="admin-table">
             <thead>
               <tr>
@@ -227,7 +244,7 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
                 const isBusy = busyId === item.id;
                 return (
                   <tr key={item.id}>
-                    <td>
+                    <td data-label="Platform">
                       <div className="admin-social-row">
                         <span className="admin-social-badge" aria-hidden="true">
                           <SocialIcon platform={item.platform} size={18} />
@@ -241,7 +258,7 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="URL">
                       <div className="admin-social-url-cell">
                         <span className="admin-social-url-text">{item.url}</span>
                         <a
@@ -255,7 +272,7 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
                         </a>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <label className="admin-switch">
                         <input
                           type="checkbox"
@@ -266,7 +283,7 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
                         <span>{item.isActive ? "Active" : "Disabled"}</span>
                       </label>
                     </td>
-                    <td>
+                    <td data-label="Actions">
                       <div className="admin-actions">
                         <button
                           type="button"
@@ -324,7 +341,15 @@ export function SocialLinksManager({ canDelete }: { canDelete: boolean }) {
       )}
 
       {showForm && (
-        <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="social-modal-title">
+        <div
+          className="admin-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="social-modal-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeForm();
+          }}
+        >
           <div className="admin-modal-card">
             <div className="admin-modal-head">
               <div>

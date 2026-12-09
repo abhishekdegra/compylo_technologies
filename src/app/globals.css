@@ -445,7 +445,7 @@ body:has(.admin-shell) main,body:has(.admin-login) main { overflow: visible; }
 .admin-user small { color: var(--muted); font-size: .58rem; }
 .admin-user button,.admin-topbar > button,.admin-actions button,.admin-modal-head button { display: grid; place-items: center; border: 0; background: transparent; color: #818894; cursor: pointer; }
 .admin-main { min-width: 0; }
-.admin-topbar { height: 65px; padding: 0 34px; display: flex; align-items: center; justify-content: flex-end; border-bottom: 1px solid #e3e5e9; background: rgba(255,255,255,.85); backdrop-filter: blur(12px); }
+.admin-topbar { height: 65px; padding: 0 34px; display: flex; align-items: center; justify-content: flex-end; border-bottom: 1px solid #e3e5e9; background: rgba(255,255,255,.96); }
 .admin-topbar > button { display: none; }
 .admin-topbar > div { display: flex; gap: 18px; align-items: center; }
 .admin-topbar small { color: var(--muted); font-size: .68rem; }
@@ -488,7 +488,7 @@ body:has(.admin-shell) main,body:has(.admin-login) main { overflow: visible; }
 .admin-actions { display: flex; justify-content: flex-end; gap: 5px; }.admin-actions button { width: 32px; height: 32px; border-radius: 7px; }.admin-actions button:hover { color: var(--accent); background: var(--accent-light); }
 .status-pill { display: inline-flex; padding: 4px 8px; border-radius: 20px; background: #eaf8ef; color: #237447; font-size: .58rem; font-weight: 700; }.status-pill.draft { background: #f1f2f4; color: #707782; }
 .admin-empty { padding: 50px !important; text-align: center; }.admin-loading { padding: 70px; display: flex; gap: 10px; justify-content: center; color: var(--muted); font-size: .76rem; }
-.admin-modal { position: fixed; inset: 0; z-index: 500; padding: 35px 20px; display: grid; place-items: center; background: rgba(10,16,25,.58); backdrop-filter: blur(5px); }
+.admin-modal { position: fixed; inset: 0; z-index: 500; padding: 35px 20px; display: grid; place-items: center; background: rgba(10,16,25,.64); }
 .admin-modal-card { width: min(720px,100%); max-height: calc(100vh - 70px); overflow: auto; border-radius: 17px; background: white; box-shadow: 0 35px 100px rgba(0,0,0,.25); }
 .admin-modal-head { position: sticky; top: 0; z-index: 2; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: white; }
 .admin-modal-head small { color: var(--accent); font-size: .61rem; text-transform: uppercase; }.admin-modal-head h2 { margin: 2px 0 0; font-size: 1.35rem; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BriefcaseBusiness,
   CalendarDays,
@@ -65,6 +65,15 @@ export function AdminShell({ children, username, canManageSettings }: { children
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.replace("/admin/login");
@@ -73,6 +82,14 @@ export function AdminShell({ children, username, canManageSettings }: { children
 
   return (
     <div className="admin-shell">
+      {open && (
+        <button
+          type="button"
+          className="admin-sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setOpen(false)}
+        />
+      )}
       <aside className={`admin-sidebar ${open ? "open" : ""}`}>
         <div className="admin-brand">
           <Logo />

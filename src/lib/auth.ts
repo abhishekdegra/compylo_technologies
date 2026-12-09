@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -28,7 +29,7 @@ export async function createSessionToken(user: { id: string; username: string; r
   }
 }
 
-export async function getAdminSession() {
+export const getAdminSession = cache(async function getAdminSession() {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   const claimed = token ? await verifySessionToken(token) : null;
@@ -48,7 +49,7 @@ export async function getAdminSession() {
   } catch {
     return null;
   }
-}
+});
 
 export async function revokeCurrentSession() {
   const store = await cookies();

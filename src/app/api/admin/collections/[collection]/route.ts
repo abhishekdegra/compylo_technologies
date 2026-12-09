@@ -6,7 +6,7 @@ import { cleanText, isSameOrigin, readBody } from "@/lib/security";
 import { adminCollections } from "@/lib/admin-config";
 import { safeImageUrl, safePublicUrl } from "@/lib/validators";
 
-const allowed = new Set(["services", "projects", "team", "jobs", "pages"]);
+import { allowedAdminCollections, readAdminCollection } from "@/lib/admin-collections";
 
 function slug(value: unknown) { return cleanText(value, 120).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 function strings(value: unknown) { return Array.isArray(value) ? value.map((item) => cleanText(item, 120)).filter(Boolean).slice(0, 30) : []; }
@@ -42,14 +42,6 @@ function normalize(collection: string, raw: unknown) {
   return null;
 }
 
-async function read(collection: string) {
-  if (collection === "services") return prisma.service.findMany({ orderBy: { order: "asc" } });
-  if (collection === "projects") return prisma.project.findMany({ orderBy: [{ featured: "desc" }, { order: "asc" }] });
-  if (collection === "team") return prisma.teamMember.findMany({ orderBy: { order: "asc" } });
-  if (collection === "jobs") return prisma.job.findMany({ orderBy: { createdAt: "desc" } });
-  return prisma.pageContent.findMany({ orderBy: { slug: "asc" } });
-}
-
 async function create(collection: string, data: ReturnType<typeof normalize>) {
   if (!data) throw new Error("Invalid content.");
   if (collection === "services") return prisma.service.create({ data: data as Parameters<typeof prisma.service.create>[0]["data"] });
@@ -77,7 +69,7 @@ async function remove(collection: string, id: string) {
 }
 
 async function guard(request: NextRequest, collection: string, mutation = false, requiresOwner = false) {
-  if (!allowed.has(collection)) return NextResponse.json({ message: "Unknown collection." }, { status: 404 });
+  if (!allowedAdminCollections.has(collection)) return NextResponse.json({ message: "Unknown collection." }, { status: 404 });
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ message: "Authentication required." }, { status: 401 });
   if (requiresOwner && session.role !== "SUPER_ADMIN") {
@@ -90,7 +82,7 @@ async function guard(request: NextRequest, collection: string, mutation = false,
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ collection: string }> }) {
   const { collection } = await params; const denied = await guard(request, collection); if (denied) return denied;
-  return NextResponse.json({ items: await read(collection) });
+  return NextResponse.json({ items: await readAdminCollection(collection) });
 }
 
 function invalidateCollectionCache(collection: string) {
