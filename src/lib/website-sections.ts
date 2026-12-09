@@ -1,5 +1,6 @@
 import { navItems } from "@/lib/constants";
 import { projectPaths } from "@/lib/project-paths";
+import { workOfferingSections } from "@/lib/work-offerings";
 
 type SectionDefinition = {
   group: string;
@@ -40,6 +41,8 @@ export const websiteSections = {
   servicesGuide: { group: "Services", label: "Project goal picker", title: "What are you trying to do?", text: "Choose a goal to see how we’d start the work together.",
     items: projectPaths.map(({ title, description }) => ({ title, text: description })) },
   servicesCta: { group: "Services", label: "Enquiry and booking callout", title: "Plan your next release.", text: "Tell us what you’re building or improving. We’ll work through the scope, milestones and handover with you." },
+  workOfferings: { group: "Work", label: "Offerings explorer", title: "What can we build for you?", text: "Explore the websites, apps, software, AI systems and growth services we offer, with examples of what each can include." },
+  ...workOfferingSections,
   workConcepts: { group: "Work", label: "Example concepts (when there are no published projects)", title: "What we could build for you.", text: "Try a concept to see how the product handles a common task.", items: [
     { title: "A clearer path to an enquiry.", text: "A service website with straightforward navigation, focused landing pages and a short enquiry form." },
     { title: "Booking, made simpler.", text: "A mobile flow that lets customers choose a slot, confirm their booking and find it again in seconds." },

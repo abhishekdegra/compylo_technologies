@@ -4,11 +4,12 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { databaseEnabled, prisma } from "@/lib/prisma";
 import { navItems } from "@/lib/constants";
+import { hasEditableOfferings, maxWorkOfferings } from "@/lib/work-offerings";
 import { isWebsiteSection, sectionDefaults, websiteSectionKeys, type WebsiteSectionKey, type WebsiteSections } from "@/lib/website-sections";
 
 export const websiteSectionPrefix = "website-section:";
 const item = { enabled: z.boolean(), title: z.string().trim().max(180), text: z.string().trim().max(1000) };
-export const websiteSectionSchema = z.strictObject({ ...item, items: z.array(z.strictObject(item)).max(12) });
+export const websiteSectionSchema = z.strictObject({ ...item, items: z.array(z.strictObject(item)).max(maxWorkOfferings) });
 
 function defaultWebsiteSections(): WebsiteSections {
   return Object.fromEntries(websiteSectionKeys.map((key) => [key, sectionDefaults(key)])) as WebsiteSections;
@@ -29,7 +30,7 @@ const readWebsiteSections = unstable_cache(
         enabled,
         title: title || defaults.title,
         text: text || defaults.text,
-        items: defaults.items.map((fallback, index) => {
+        items: hasEditableOfferings(key) ? items.filter(({ title, text }) => title && text) : defaults.items.map((fallback, index) => {
           const value = items[index];
           return value ? { enabled: value.enabled, title: value.title || fallback.title, text: value.text || fallback.text } : fallback;
         }),

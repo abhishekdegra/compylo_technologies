@@ -5,6 +5,7 @@ import { databaseEnabled, prisma } from "@/lib/prisma";
 import { isSameOrigin, readBody } from "@/lib/security";
 import { getSectionDefinition, isWebsiteSection } from "@/lib/website-sections";
 import { websiteSectionKey, websiteSectionSchema } from "@/lib/website-settings";
+import { hasEditableOfferings } from "@/lib/work-offerings";
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ section: string }> }) {
   const session = await getAdminSession();
@@ -20,8 +21,15 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (body instanceof Response) return body;
   const parsed = websiteSectionSchema.safeParse(body.json);
   const expectedItems = getSectionDefinition(section).items?.length ?? 0;
-  if (!parsed.success || parsed.data.items.length !== expectedItems) {
+  if (!parsed.success) {
     return NextResponse.json({ message: "Check the field lengths, then try again." }, { status: 400 });
+  }
+  if (hasEditableOfferings(section)) {
+    if (parsed.data.items.some(({ title, text }) => !title || !text)) {
+      return NextResponse.json({ message: "Give each offering a title and description." }, { status: 400 });
+    }
+  } else if (parsed.data.items.length !== expectedItems) {
+    return NextResponse.json({ message: "Check the section items, then try again." }, { status: 400 });
   }
 
   const key = websiteSectionKey(section);

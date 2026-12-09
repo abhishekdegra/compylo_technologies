@@ -1,14 +1,28 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { getSectionDefinition, type WebsiteSection, type WebsiteSectionKey } from "@/lib/website-sections";
+import { hasEditableOfferings, maxWorkOfferings } from "@/lib/work-offerings";
 
 export function WebsiteSectionForm({ sectionKey, initial }: { sectionKey: WebsiteSectionKey; initial: WebsiteSection }) {
   const definition = getSectionDefinition(sectionKey);
+  const editable = hasEditableOfferings(sectionKey);
+  const [rows, setRows] = useState(() => initial.items.map((item, id) => ({ ...item, id })));
+  const nextId = useRef(initial.items.length);
   const [visible, setVisible] = useState(initial.enabled);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState(false);
+
+  function moveRow(index: number, direction: -1 | 1) {
+    setRows((current) => {
+      const next = [...current];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return current;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,7 +33,7 @@ export function WebsiteSectionForm({ sectionKey, initial }: { sectionKey: Websit
       enabled: display,
       title: value("title"),
       text: value("text"),
-      items: (definition.items ?? []).map((_, index) => ({
+      items: rows.map((_, index) => ({
         enabled: fields.has(`enabled-${index}`),
         title: value(`title-${index}`),
         text: value(`text-${index}`),
@@ -56,13 +70,25 @@ export function WebsiteSectionForm({ sectionKey, initial }: { sectionKey: Websit
           <label className="admin-website-check"><input type="checkbox" name="enabled" defaultChecked={initial.enabled} /> Show this section</label>
           {definition.title && <label>Heading<input name="title" defaultValue={initial.title} placeholder={definition.title} maxLength={180} /></label>}
           {definition.text && <label>Description<textarea name="text" defaultValue={initial.text} placeholder={definition.text} maxLength={1000} rows={3} /></label>}
-          {(definition.items ?? []).map((item, index) => (
-            <div key={index} className="admin-website-item">
-              <label className="admin-website-check"><input type="checkbox" name={`enabled-${index}`} defaultChecked={initial.items[index].enabled} /> Show {item.title}</label>
-              <label>Label<input name={`title-${index}`} defaultValue={initial.items[index].title} placeholder={item.title} maxLength={180} /></label>
-              {item.text && <label>{sectionKey === "homeStats" ? "Display value" : "Description"}<textarea name={`text-${index}`} defaultValue={initial.items[index].text} placeholder={item.text} maxLength={1000} rows={2} /></label>}
+          {rows.map((row, index) => (
+            <div key={row.id} className="admin-website-item">
+              <label className="admin-website-check"><input type="checkbox" name={`enabled-${index}`} defaultChecked={row.enabled} /> {editable ? `Show offering ${index + 1}` : `Show ${definition.items?.[index]?.title}`}</label>
+              <label>{editable ? "Offering title" : "Label"}<input name={`title-${index}`} defaultValue={row.title} placeholder={definition.items?.[index]?.title} maxLength={180} required={editable} /></label>
+              {(editable || definition.items?.[index]?.text) && <label>{sectionKey === "homeStats" ? "Display value" : "Description"}<textarea name={`text-${index}`} defaultValue={row.text} placeholder={definition.items?.[index]?.text} maxLength={1000} rows={2} required={editable} /></label>}
+              {editable && <div className="admin-website-actions">
+                <button type="button" className="button button-secondary button-sm" disabled={index === 0} onClick={() => moveRow(index, -1)} aria-label={`Move offering ${index + 1} up`}>Move up</button>
+                <button type="button" className="button button-secondary button-sm" disabled={index === rows.length - 1} onClick={() => moveRow(index, 1)} aria-label={`Move offering ${index + 1} down`}>Move down</button>
+                <button type="button" className="button button-secondary button-sm" onClick={() => setRows((current) => current.filter(({ id }) => id !== row.id))} aria-label={`Remove offering ${index + 1}`}>Remove</button>
+              </div>}
             </div>
           ))}
+          {editable && <div className="admin-website-actions">
+            <button type="button" className="button button-secondary button-sm" disabled={rows.length >= maxWorkOfferings} onClick={() => {
+              const id = nextId.current++;
+              setRows((current) => [...current, { id, enabled: true, title: "", text: "" }]);
+            }}>Add offering</button>
+            <span>{rows.length} of {maxWorkOfferings} slots used</span>
+          </div>}
         </fieldset>
         <div className="admin-website-actions">
           <button type="submit" className="button button-sm" disabled={saving}>{saving ? "Saving…" : "Save section"}</button>
