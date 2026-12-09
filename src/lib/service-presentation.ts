@@ -44,10 +44,10 @@ const presentations = {
       milestone: "Map the main journey and review the first low-fidelity prototype.", example: "mobile" },
   },
   "digital-growth": {
-    label: "Growth", tone: "gold", stages: ["Measure traffic", "Test a change", "Track conversion"],
-    fit: { audience: "Businesses with a site that want more qualified enquiries or clearer reporting.",
-      delivery: "A measurement plan and prioritised improvements for search and conversion.",
-      milestone: "Agree on a baseline, the conversion events and the first change to test.", example: "website" },
+    label: "Growth", tone: "gold", stages: ["Audit & position", "Launch campaigns", "Scale & optimise"],
+    fit: { audience: "Brands, e-commerce stores and businesses ready to scale leads, sales and social presence.",
+      delivery: "Full-funnel ad campaigns, e-commerce operations, social calendars, SEO and clear ROAS reporting.",
+      milestone: "Audit your store, social channels and ad accounts, then launch priority growth campaigns.", example: "website" },
   },
 } satisfies Record<string, ServicePresentation>;
 

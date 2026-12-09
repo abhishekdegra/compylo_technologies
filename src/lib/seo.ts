@@ -97,9 +97,9 @@ export const serviceSeoOverrides: Record<string, { title: string; description: s
       "Research-led UX strategy, information architecture, interactive prototypes and reusable design systems crafted for digital products built in Jaipur.",
   },
   "digital-growth": {
-    title: "Technical SEO & Digital Growth",
+    title: "Digital Marketing, Meta Ads & SEO",
     description:
-      "Technical SEO audits, Core Web Vitals optimization, clean analytics and conversion systems by Compylo Technologies to grow qualified search traffic.",
+      "Full-funnel digital growth in Jaipur: Meta & Instagram ads, social media management, e-commerce store management, Google Ads, technical SEO & CRO.",
   },
 };
 
