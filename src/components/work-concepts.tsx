@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Check, LayoutDashboard, Monitor, Smartphone } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, LayoutDashboard, Monitor, Smartphone } from "lucide-react";
 import type { WebsiteSection } from "@/lib/website-sections";
 import type { WorkExampleKind } from "@/lib/work-examples";
 import { FragmentScroll } from "@/components/fragment-scroll";
@@ -34,8 +34,10 @@ export function WorkConcepts({ section, serviceSlugs, initialConcept, id = "work
     <section className={styles.concepts} id={id} aria-labelledby="concept-title">
       <FragmentScroll id={id} />
       <div className={styles.conceptIntro}>
+        <p className={`eyebrow ${styles.conceptEyebrow}`}>Illustrative concept</p>
         <h2 id="concept-title">{section.title}</h2>
         <p>{section.text}</p>
+        <p>These example interfaces use sample data.</p>
       </div>
       <fieldset className={styles.conceptTabs}>
         <legend className="sr-only">Choose an interactive concept</legend>
@@ -51,8 +53,16 @@ export function WorkConcepts({ section, serviceSlugs, initialConcept, id = "work
       </div>
       <div className={styles.conceptCaption}>
         <div aria-live="polite"><h3>{copy.title}</h3><p>{copy.text}</p></div>
-        {serviceSlugs.includes(service) && <Link href={`/contact?service=${encodeURIComponent(service)}#project-brief`}>Discuss a similar project</Link>}
+        {serviceSlugs.includes(service) && <Link href={`/contact?service=${encodeURIComponent(service)}#project-brief`}>Discuss a similar project <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </div>
+      <noscript>
+        {available.filter(({ kind: value }) => value !== kind).map(({ kind: value, copy, service }) => (
+          <div className={styles.conceptCaption} key={value}>
+            <div><h3>{copy.title}</h3><p>{copy.text}</p></div>
+            {serviceSlugs.includes(service) && <a href={`/contact?service=${encodeURIComponent(service)}#project-brief`}>Discuss a similar project</a>}
+          </div>
+        ))}
+      </noscript>
     </section>
   );
 }
@@ -91,6 +101,7 @@ function BookingPreview() {
       <div className={styles.bookingIntro}><CalendarDays size={25} aria-hidden="true" /><strong>From available to booked.</strong></div>
       <div className={styles.phone}>
         <div className={styles.phoneHeader}><strong>Daymark</strong><span>Booking preview</span></div>
+        <progress className={styles.bookingProgress} aria-label="Booking preview progress" max={2} value={confirmed ? 2 : 1} />
         <p className={styles.phoneTitle}>{confirmed ? `Preview booked for ${slot}` : "Pick a time"}</p>
         <fieldset className={styles.slots} disabled={confirmed}>
           <legend className="sr-only">Preview time slots</legend>

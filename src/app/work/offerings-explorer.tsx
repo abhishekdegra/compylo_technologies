@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CalendarCheck, Check, MessageSquare } from "lucide-react";
 import { FragmentScroll } from "@/components/fragment-scroll";
@@ -17,7 +16,7 @@ function CategoryPreview({ category }: { category: OfferingKey }) {
     <div className={styles.preview} aria-hidden="true">
       {category === "workWebsites" && <div className={`${styles.mock} ${styles.browser}`}>
         <div className={styles.chrome}><i /><i /><i /></div>
-        <div className={styles.siteImage}><Image src="/work/sandstone-residence.webp" alt="" fill sizes="(max-width: 680px) 76vw, 360px" /></div>
+        <div className={styles.wireframe}><i /><i /></div>
         <div className={styles.siteBody}><i /><i /><i /></div>
       </div>}
       {category === "workApps" && <div className={`${styles.mock} ${styles.phone}`}>
@@ -103,7 +102,9 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
           <p>{text}</p>
         </header>
         <div className={styles.explorer} data-seen={seen}>
-          <div className={styles.filters} ref={tabList} role="tablist" aria-label="Offering categories">
+          <div className={styles.tabRail}>
+          <div className={styles.filters} ref={tabList} role="tablist" aria-label="Offering categories"
+            style={{ "--tab-count": categories.length, "--tab-index": categories.indexOf(active) } as CSSProperties}>
             {categories.map(({ key, title }, index) => {
               const Icon = offeringIcons[key];
               return (
@@ -113,6 +114,7 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
                 </button>
               );
             })}
+          </div>
           </div>
           {categories.map(({ key, title, text, items }) => {
             return (
@@ -128,6 +130,7 @@ export function OfferingsExplorer({ title, text, categories }: { title: string; 
                 <ul className={styles.cards} role="list">
                   {items.map((item, index) => (
                     <li key={index} className={styles.card}>
+                      <span className={styles.itemIcon}><Check size={15} aria-hidden="true" /></span>
                       <div><h4>{item.title}</h4><p>{item.text}</p></div>
                     </li>
                   ))}
