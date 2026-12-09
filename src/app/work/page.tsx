@@ -94,8 +94,8 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
           ) : null}
         </div>
       </section>
-      {showOfferings && <OfferingsExplorer title={sections.workOfferings.title} text={sections.workOfferings.text} categories={offeringCategories} />}
       {projects.length > 0 && <ProjectPortfolio projects={projects} />}
+      {showOfferings && <OfferingsExplorer title={sections.workOfferings.title} text={sections.workOfferings.text} categories={offeringCategories} />}
       {showConcepts && <div className={`section ${styles.conceptSection}`}><div className="shell">
         <WorkConcepts key={selectedConcept ?? "default"} section={sections.workConcepts} serviceSlugs={conceptSlugs} initialConcept={selectedConcept} id={conceptId} />
       </div></div>}

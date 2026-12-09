@@ -8,8 +8,17 @@ import { CalendarCheck, ChevronDown } from "lucide-react";
 import { appointmentWindows, undecidedService } from "@/lib/booking";
 import styles from "./form-flow.module.css";
 
-export function AppointmentForm({ serviceTitles, minDate }: { serviceTitles: string[]; minDate: string }) {
+export function AppointmentForm({
+  serviceTitles,
+  minDate,
+  quickDates = [],
+}: {
+  serviceTitles: string[];
+  minDate: string;
+  quickDates?: { iso: string; label: string }[];
+}) {
   const [state, setState] = useState<{ type: "idle" | "loading" | "success" | "error"; message?: string }>({ type: "idle" });
+  const [preferredDate, setPreferredDate] = useState("");
   const serviceOptions = [...new Set([undecidedService, ...serviceTitles])];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,6 +30,7 @@ export function AppointmentForm({ serviceTitles, minDate }: { serviceTitles: str
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.message || "Could not request this slot.");
       form.reset();
+      setPreferredDate("");
       setState({ type: "success", message: "Call request received. Our team will email you to confirm a 30-minute time or suggest an alternative." });
     } catch (error) {
       setState({ type: "error", message: error instanceof Error ? error.message : "Something went wrong." });
@@ -37,8 +47,34 @@ export function AppointmentForm({ serviceTitles, minDate }: { serviceTitles: str
       <p>Choose a window for your 30-minute call. We’ll confirm the time by email.</p>
       <fieldset className={styles.timeChoice}>
         <legend><CalendarCheck size={16} aria-hidden="true" /> When works for you?</legend>
+        {quickDates.length > 0 && (
+          <div className={styles.quickDates} role="group" aria-label="Quick date options">
+            {quickDates.map((item) => (
+              <button
+                key={item.iso}
+                type="button"
+                className={styles.quickDateBtn}
+                aria-pressed={preferredDate === item.iso}
+                onClick={() => setPreferredDate(item.iso)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className={styles.timeFields}>
-          <div className="field"><label htmlFor="appointment-date">Preferred date *</label><input id="appointment-date" name="preferredDate" type="date" min={minDate} required /></div>
+          <div className="field">
+            <label htmlFor="appointment-date">Preferred date *</label>
+            <input
+              id="appointment-date"
+              name="preferredDate"
+              type="date"
+              min={minDate}
+              value={preferredDate}
+              onChange={(event) => setPreferredDate(event.currentTarget.value)}
+              required
+            />
+          </div>
           <div className="field">
             <label htmlFor="appointment-time">Preferred time (IST) *</label>
             <select id="appointment-time" name="preferredTime" required defaultValue="">

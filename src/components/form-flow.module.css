@@ -13,6 +13,33 @@
   font-weight: 800;
 }
 .timeChoice legend svg { margin-right: 5px; vertical-align: -.21em; }
+.quickDates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.quickDateBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 11px;
+  border: 1px solid #b8d5ec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #164971;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.quickDateBtn:hover { border-color: #62a5db; background: #f3faff; }
+.quickDateBtn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+.quickDateBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .timeFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .timeFields input,
 .timeFields select { width: 100%; min-width: 0; }

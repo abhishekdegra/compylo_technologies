@@ -1,0 +1,72 @@
+.notFound {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 78svh;
+  padding-block: var(--page-top) clamp(44px, 8svh, 88px);
+  color: #f3f9ff;
+  background: radial-gradient(ellipse at 72% 24%, #1e4b74, transparent 60%), #0a1f36;
+}
+.notFound::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, #b5ddff30 1px, transparent 1.35px) center / 24px 24px;
+  mask-image: radial-gradient(ellipse at 50% 46%, #000 18%, transparent 74%);
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  align-items: center;
+  gap: clamp(24px, 4.5vw, 56px);
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid #96c8f542;
+  border-radius: clamp(20px, 2.5vw, 28px);
+  background: #0d2642cc;
+  box-shadow: 0 26px 56px #030e1c66;
+}
+.copy .eyebrow { color: #9fddfc; }
+.copy h1 {
+  margin: 12px 0 14px;
+  color: #f7fbff;
+  font-size: clamp(2.2rem, 4.4vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: -.06em;
+}
+.copy h1 span { color: #9fddfc; }
+.copy p { max-width: 46ch; margin: 0; color: #cde2f4; line-height: 1.62; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.actions .primary { background: #b2e6ff; color: #0b263f; border-color: #b2e6ff; }
+.actions .primary:hover { background: #ddf4ff; color: #0b263f; }
+.actions .secondary { background: #ffffff10; color: #eefaff; border-color: #8ab8da80; }
+.actions .secondary:hover { background: #ffffff24; color: #ffffff; }
+.actions a:focus-visible { outline: 2px solid #c5eeff; outline-offset: 4px; }
+
+.orbitBox {
+  display: grid;
+  place-items: center;
+  min-height: 210px;
+}
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 158px;
+  aspect-ratio: 1;
+  border: 1px solid #80cfff4a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px #80cfff12, inset 0 0 32px #42a6ee28;
+  color: #9fddfc;
+}
+.ring strong {
+  font: 700 2.5rem/1 "Space Grotesk", sans-serif;
+  letter-spacing: -.06em;
+  color: #f3f9ff;
+}
+
+@media (max-width: 780px) {
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .orbitBox { min-height: 150px; }
+}

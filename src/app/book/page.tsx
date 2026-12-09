@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { getPageCopy, getServices } from "@/lib/content";
 import { buildPageMetadata, getInnerPageJsonLd } from "@/lib/seo";
 import { getWebsiteSections } from "@/lib/website-settings";
-import { firstAppointmentDate } from "@/lib/booking";
+import { firstAppointmentDate, nextAppointmentDates } from "@/lib/booking";
 
 export function generateMetadata() {
   return buildPageMetadata("book");
@@ -33,7 +33,11 @@ export default async function BookPage() {
         </div>
         <div id="call-booking">
           <FragmentScroll id="call-booking" />
-          <AppointmentForm serviceTitles={services.map(({ title }) => title)} minDate={firstAppointmentDate()} />
+          <AppointmentForm
+            serviceTitles={services.map(({ title }) => title)}
+            minDate={firstAppointmentDate()}
+            quickDates={nextAppointmentDates(6)}
+          />
         </div>
         {sections.bookingAgenda.enabled && <aside className="booking-agenda">
           <p className="eyebrow">What to expect</p><h2>{sections.bookingAgenda.title}</h2>

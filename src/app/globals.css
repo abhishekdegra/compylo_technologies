@@ -33,7 +33,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-scroll-offset); }
 html:has(:is(.mobile-menu,.service-dialog)[open]) { overflow: hidden; }
 body { margin: 0; color: var(--ink); background: var(--white); font-family: "Manrope", sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 body::selection { color: white; background: var(--accent); }
@@ -385,9 +385,14 @@ progress.comp-submit-progress {
 .social-link:focus-visible { outline: 2px solid #80cfff; outline-offset: 2px; color: white; border-color: rgba(128,207,255,.7); }
 .footer-label { margin: 5px 0 22px; color: white !important; font: 600 .74rem "Space Grotesk"; letter-spacing: .08em; text-transform: uppercase; }
 .footer-grid ul { margin: 0; padding: 0; list-style: none; }
-.footer-grid li { margin-bottom: 10px; }
+.footer-grid li { margin-bottom: 4px; }
 .footer-grid li a,.footer-contact > a,.footer-contact > span { color: #8f99a8; font-size: .78rem; transition: color .2s ease; }
+.footer-grid li a { display: inline-flex; align-items: center; min-height: 28px; padding-block: 3px; }
 .footer-grid li a:hover,.footer-contact > a:hover { color: white; }
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 36px; }
+@media (pointer: coarse) {
+  .footer-grid li a,.footer-bottom a { min-height: 44px; }
+}
 .footer-contact > a,.footer-contact > span { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
 .newsletter-label { margin-top: 28px; margin-bottom: 12px; }
 .newsletter-form { position: relative; display: flex; max-width: 320px; }

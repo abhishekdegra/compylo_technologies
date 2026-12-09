@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { CTA } from "@/components/cta";
+import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { ProjectPathPicker } from "@/components/project-path-picker";
 import { ServiceExplorer } from "@/components/service-explorer";
@@ -110,6 +111,8 @@ export default async function ServicesPage() {
           <ProjectPathPicker paths={paths} />
         </div>
       </section>}
+
+      <FaqSection />
 
       {sections.servicesCta.enabled && <div className={styles.closing}><CTA title={sections.servicesCta.title} text={sections.servicesCta.text} variant="capabilities" /></div>}
       {showCatalogue && <ServiceMotion />}

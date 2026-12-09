@@ -5,7 +5,7 @@ export function Logo({ compact = false, onNavigate }: { compact?: boolean; onNav
   return (
     <Link href="/" className="brand" aria-label="Compylo Technologies home" onClick={onNavigate}>
       <span className="brand-mark" aria-hidden="true">
-        <Image src="/brand/compylo-mark.svg" alt="Compylo Technologies logo" width={43} height={39} unoptimized />
+        <Image src="/brand/compylo-mark.svg" alt="" width={43} height={39} loading="eager" unoptimized />
       </span>
       {!compact && (
         <span className="brand-copy">

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getServices } from "@/lib/content";
+import { getProjects, getServices } from "@/lib/content";
 import { fallbackServices } from "@/lib/fallback-data";
 import { absoluteUrl } from "@/lib/site";
 
@@ -21,11 +21,14 @@ const staticRoutes: { path: string; changeFrequency: "weekly" | "monthly" | "yea
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   let services = fallbackServices;
+  let projectSlugs: string[] = [];
   try {
-    const loaded = await getServices();
-    if (loaded.length) services = loaded;
+    const [loadedServices, loadedProjects] = await Promise.all([getServices(), getProjects()]);
+    if (loadedServices.length) services = loadedServices;
+    projectSlugs = loadedProjects.map(({ slug }) => slug);
   } catch {
     services = fallbackServices;
+    projectSlugs = [];
   }
 
   return [
@@ -40,6 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.85,
+    })),
+    ...projectSlugs.map((slug) => ({
+      url: absoluteUrl(`/work/${slug}`),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
     })),
   ];
 }

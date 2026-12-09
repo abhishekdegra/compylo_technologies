@@ -15,13 +15,15 @@ export function TeamLife({ section }: { section: WebsiteSection }) {
   });
   if (cards.length === 0) return null;
 
+  const heading = section.title === "Life at Compylo." ? "How the studio operates." : section.title;
+
   return (
     <section className={`section studio-section ${styles.section}`} id="team-life" aria-labelledby="team-life-title">
       <div className="shell">
         <div className={styles.intro}>
           <div className="studio-heading">
-            <p className="eyebrow">How we work</p>
-            <h2 className="studio-title" id="team-life-title">{section.title}</h2>
+            <p className="eyebrow">Working rhythm</p>
+            <h2 className="studio-title" id="team-life-title">{heading}</h2>
             <p>{section.text}</p>
           </div>
           <div className={styles.illustrations} aria-hidden="true">

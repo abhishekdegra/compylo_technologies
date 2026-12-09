@@ -1,0 +1,99 @@
+.faqSection {
+  background: #ffffff;
+  border-top: 1px solid var(--studio-service-edge);
+}
+.faqLayout {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  gap: clamp(22px, 4.5vw, 64px);
+  align-items: start;
+}
+.faqIntro h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.95rem, 3.6vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -.052em;
+}
+.faqIntro p {
+  max-width: 40ch;
+  margin: 0;
+  color: #405d6b;
+  line-height: 1.58;
+}
+.faqList {
+  display: grid;
+  gap: 10px;
+}
+.faqItem {
+  border: 1px solid var(--studio-service-edge);
+  border-radius: 16px;
+  background: #fbfdfc;
+  transition: border-color .2s ease, background .2s ease;
+}
+.faqItem[open] {
+  border-color: #82b8ad;
+  background: #f4faf8;
+}
+.faqItem summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 18px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .98rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.faqItem summary::-webkit-details-marker { display: none; }
+.faqItem summary::before {
+  content: "";
+  inline-size: 9px;
+  block-size: 9px;
+  flex: none;
+  border-right: 2px solid var(--studio-service-ink);
+  border-bottom: 2px solid var(--studio-service-ink);
+  rotate: -45deg;
+}
+.faqItem[open] > summary::before {
+  rotate: 45deg;
+}
+.faqItem summary:focus-visible {
+  outline: 2px solid var(--studio-service-ink);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.faqBody {
+  padding: 0 18px 16px 39px;
+  color: #3a5568;
+  font-size: .94rem;
+  line-height: 1.62;
+}
+.faqBody p { margin: 0; }
+
+.faqItem::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.faqItem:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faqItem summary::before {
+    transition: rotate .2s ease;
+  }
+  .faqItem::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: .28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+@media (max-width: 860px) {
+  .faqLayout { grid-template-columns: minmax(0, 1fr); }
+}

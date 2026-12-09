@@ -13,11 +13,13 @@
 .copy { min-width: 0; padding: clamp(16px, 2.4vw, 32px); overflow-wrap: anywhere; }
 .copy :global(.studio-kicker) { color: var(--studio-service-ink); }
 .copy h3 { margin: 0 0 9px; font-size: clamp(1.36rem, 2.15vw, 1.8rem); }
+.copy h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .copy > p:not(:global(.studio-kicker)), .details p { margin-bottom: 12px; color: #3a5568; line-height: 1.58; }
 .copy :global(.studio-tags) { margin-block: 11px 5px; }
 .copy :global(.studio-tags li) { background: #eef6f3; color: #264e48; border-color: #d2e5df; }
 .details { color: var(--studio-service-ink); border-top: 1px solid var(--studio-service-edge); margin-top: 12px; }
-.details summary { width: fit-content; min-height: 44px; padding-block: 9px; font-weight: 800; cursor: pointer; }
+.details summary { display: inline-flex; align-items: center; width: fit-content; min-height: 44px; padding-block: 9px; font-weight: 800; cursor: pointer; }
+.cardLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: var(--studio-service-ink); text-decoration: underline; text-underline-offset: 3px; }
 .link svg { flex: none; }
 .copy :is(summary,a):focus-visible { outline: 2px solid var(--studio-service-ink); outline-offset: 3px; }

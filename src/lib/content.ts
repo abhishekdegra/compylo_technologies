@@ -43,8 +43,19 @@ export const getServices = cache(function getServices(): Promise<PublicService[]
   return safeQuery(() => readServices(), fallbackServices);
 });
 
+function jobPriority(job: PublicJob): number {
+  const title = job.title.toLowerCase();
+  if (title.includes("full stack") || title.includes("engineer") || title.includes("developer")) return 0;
+  if (title.includes("design") || title.includes("ux")) return 1;
+  if (job.type.toLowerCase().includes("full")) return 2;
+  return 3;
+}
+
 const readJobs = unstable_cache(
-  () => prisma.job.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } }),
+  async () => {
+    const jobs = await prisma.job.findMany({ where: { published: true }, orderBy: { createdAt: "desc" } });
+    return [...jobs].sort((a, b) => jobPriority(a) - jobPriority(b));
+  },
   ["cms-jobs"],
   { revalidate: CMS_REVALIDATE_SECONDS, tags: ["cms", "cms-jobs"] },
 );

@@ -86,7 +86,7 @@
 .roleMeta svg, .applyLink svg { flex: none; }
 .roleCopy > p, .empty p, .roleDetails p { max-width: 72ch; margin: 10px 0 0; color: #46536b; line-height: 1.55; }
 .roleDetails { margin-top: 4px; }
-.roleDetails summary { width: fit-content; padding-block: 9px; color: #493884; font-size: .89rem; font-weight: 800; cursor: pointer; }
+.roleDetails summary { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; padding-block: 9px; color: #493884; font-size: .89rem; font-weight: 800; cursor: pointer; }
 .roleDetails p { margin-top: 2px; white-space: pre-line; }
 .skills { margin-top: 10px; }
 .role .applyLink, .empty .applyLink { justify-self: start; }

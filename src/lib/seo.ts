@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getActiveSocialLinks, getCompanySettings, getSavedPageCopy, type CompanySettings } from "@/lib/content";
-import type { PublicService } from "@/lib/fallback-data";
+import type { PublicProject, PublicService } from "@/lib/fallback-data";
 import type { PublicSocialLink } from "@/lib/social";
 import { absoluteUrl, getSiteUrl } from "@/lib/site";
 
@@ -174,6 +174,35 @@ export function buildServiceMetadata(service: PublicService): Metadata {
   };
 }
 
+export function buildProjectMetadata(project: PublicProject): Metadata {
+  const shortTitle = project.title.length <= 36 ? project.title : `${project.title.slice(0, 33).trimEnd()}...`;
+  const description = fitSeoDescription(`${project.title} (${project.industry}): ${project.summary}`);
+  const canonical = absoluteUrl(`/work/${project.slug}`);
+  const fullTitle = `${shortTitle} | ${SITE_BRAND_NAME}`;
+  const ogImage = project.imageUrl ? absoluteUrl(project.imageUrl) : absoluteUrl("/opengraph-image.png");
+
+  return {
+    title: shortTitle,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      siteName: SITE_BRAND_NAME,
+      url: canonical,
+      title: fullTitle,
+      description,
+      images: [{ url: ogImage, width: 1000, height: 600, alt: `${project.title} — ${SITE_BRAND_NAME}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: [ogImage],
+    },
+  };
+}
+
 function parseLocalityAddress(location: string) {
   const parts = location.split(",").map((part) => part.trim()).filter(Boolean);
   return {
@@ -273,6 +302,19 @@ export function buildServiceEntity(service: PublicService, url: string) {
       { "@type": "City", name: "Jaipur" },
       { "@type": "Country", name: "India" },
     ],
+  };
+}
+
+export function buildProjectEntity(project: PublicProject, url: string) {
+  const baseUrl = getSiteUrl();
+  return {
+    "@type": "CreativeWork",
+    name: project.title,
+    description: project.description || project.summary,
+    genre: project.industry,
+    url,
+    creator: { "@id": `${baseUrl}/#organization` },
+    ...(project.imageUrl ? { image: absoluteUrl(project.imageUrl) } : {}),
   };
 }
 
