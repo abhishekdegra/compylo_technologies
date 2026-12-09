@@ -32,8 +32,8 @@ async function getNewsletterSignups(requestedPage: string | string[] | undefined
   }
 }
 
-export default async function NewsletterPage({ searchParams }: PageProps<"/admin/newsletter">) {
-  if (!(await getAdminSession())) redirect("/admin/login");
+export default async function NewsletterPage({ searchParams }: PageProps<"/admin-compylo-technology/newsletter">) {
+  if (!(await getAdminSession())) redirect("/admin-compylo-technology/login");
   const query = await searchParams;
   const [counts, data] = await Promise.all([
     getInboxCounts(),
@@ -81,9 +81,9 @@ export default async function NewsletterPage({ searchParams }: PageProps<"/admin
         )}
         {data && data.lastPage > 1 && (
           <nav className="admin-subscriber-pages" aria-label="Newsletter signup pages">
-            {data.page > 1 && <Link href={`/admin/newsletter?page=${data.page - 1}`}>Previous</Link>}
+            {data.page > 1 && <Link href={`/admin-compylo-technology/newsletter?page=${data.page - 1}`}>Previous</Link>}
             <span>Page {data.page} of {data.lastPage}</span>
-            {data.page < data.lastPage && <Link href={`/admin/newsletter?page=${data.page + 1}`}>Next</Link>}
+            {data.page < data.lastPage && <Link href={`/admin-compylo-technology/newsletter?page=${data.page + 1}`}>Next</Link>}
           </nav>
         )}
       </section>

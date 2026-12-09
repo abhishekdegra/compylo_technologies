@@ -44,7 +44,7 @@ export async function Footer() {
       </div>
       <div className="shell footer-bottom">
         <p>© {new Date().getFullYear()} Compylo Technologies. All rights reserved.</p>
-        <div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/admin">Admin</Link></div>
+        <div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
       </div>
     </footer>
   );

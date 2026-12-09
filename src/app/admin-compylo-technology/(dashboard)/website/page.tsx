@@ -6,8 +6,8 @@ import { getWebsiteSections } from "@/lib/website-settings";
 
 export default async function WebsitePage() {
   const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
-  if (session.role !== "SUPER_ADMIN") redirect("/admin/dashboard");
+  if (!session) redirect("/admin-compylo-technology/login");
+  if (session.role !== "SUPER_ADMIN") redirect("/admin-compylo-technology/dashboard");
 
   const sections = await getWebsiteSections();
   const groups = [...new Set(websiteSectionKeys.map((key) => getSectionDefinition(key).group))];

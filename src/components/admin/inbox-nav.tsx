@@ -5,10 +5,10 @@ import type { InboxCounts } from "@/lib/inbox";
 type InboxSectionKey = keyof InboxCounts;
 
 const items: { key: InboxSectionKey; href: string; label: string; Icon: typeof Inbox }[] = [
-  { key: "enquiries", href: "/admin/inbox", label: "Enquiries", Icon: Inbox },
-  { key: "appointments", href: "/admin/appointments", label: "Appointments", Icon: CalendarDays },
-  { key: "applications", href: "/admin/applications", label: "Job Applications", Icon: FileUser },
-  { key: "newsletter", href: "/admin/newsletter", label: "Newsletter", Icon: Mail },
+  { key: "enquiries", href: "/admin-compylo-technology/inbox", label: "Enquiries", Icon: Inbox },
+  { key: "appointments", href: "/admin-compylo-technology/appointments", label: "Appointments", Icon: CalendarDays },
+  { key: "applications", href: "/admin-compylo-technology/applications", label: "Job Applications", Icon: FileUser },
+  { key: "newsletter", href: "/admin-compylo-technology/newsletter", label: "Newsletter", Icon: Mail },
 ];
 
 export function InboxNav({ active, counts }: { active: InboxSectionKey; counts: InboxCounts }) {

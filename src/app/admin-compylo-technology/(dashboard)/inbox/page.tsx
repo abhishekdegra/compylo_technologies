@@ -7,11 +7,11 @@ import { databaseEnabled, prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-export default async function InboxPage({ searchParams }: PageProps<"/admin/inbox">) {
-  if (!(await getAdminSession())) redirect("/admin/login");
+export default async function InboxPage({ searchParams }: PageProps<"/admin-compylo-technology/inbox">) {
+  if (!(await getAdminSession())) redirect("/admin-compylo-technology/login");
   const query = await searchParams;
   if (typeof query.newsletterPage === "string") {
-    redirect(`/admin/newsletter?page=${encodeURIComponent(query.newsletterPage)}`);
+    redirect(`/admin-compylo-technology/newsletter?page=${encodeURIComponent(query.newsletterPage)}`);
   }
 
   const [counts, leads] = await Promise.all([

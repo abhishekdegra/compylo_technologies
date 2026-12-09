@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ManageCollectionPage({ params }: { params: Promise<{ collection: string }> }) {
   const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
+  if (!session) redirect("/admin-compylo-technology/login");
   const { collection } = await params;
   const config = adminCollections[collection];
   if (!config) notFound();

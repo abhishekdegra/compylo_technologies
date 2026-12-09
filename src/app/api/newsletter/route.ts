@@ -14,6 +14,9 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ message: "Enter a valid email." }, { status: 400 });
   const blocked = await checkBot(body.json, "newsletter");
   if (blocked) return blocked;
-  await prisma.newsletterSubscriber.upsert({ where: { email: parsed.data.email.toLowerCase() }, update: { active: true }, create: { email: parsed.data.email.toLowerCase() } });
+  const email = parsed.data.email.toLowerCase();
+  const existing = await prisma.newsletterSubscriber.findUnique({ where: { email }, select: { active: true } });
+  if (existing?.active) return NextResponse.json({ ok: true, alreadySubscribed: true }, { status: 200 });
+  await prisma.newsletterSubscriber.upsert({ where: { email }, update: { active: true }, create: { email } });
   return NextResponse.json({ ok: true }, { status: 201 });
 }

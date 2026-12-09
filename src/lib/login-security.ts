@@ -1,8 +1,8 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { isIP } from "node:net";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getClientIp } from "@/lib/security";
 
 const FAILURE_LIMIT = 5;
 const FAILURE_WINDOW_MS = 30 * 60_000;
@@ -10,15 +10,8 @@ const FIRST_LOCK_MS = 30 * 60_000;
 const ESCALATED_LOCK_MS = 24 * 60 * 60_000;
 const PENALTY_RETENTION_MS = 7 * 24 * 60 * 60_000;
 
-function trustedClientIp(request: NextRequest) {
-  const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
-  if (!header || !/^[a-z0-9-]{1,64}$/.test(header)) return null;
-  const value = request.headers.get(header)?.trim();
-  return value && isIP(value) ? value : null;
-}
-
 export function loginThrottleKey(request: NextRequest) {
-  const ip = trustedClientIp(request);
+  const ip = getClientIp(request);
   if (!ip) return "ip:shared-untrusted-proxy";
   const secret = process.env.AUTH_SECRET;
   if (!secret) throw new Error("AUTH_SECRET is required for login throttling.");

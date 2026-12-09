@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminSocialLinksPage() {
   const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
+  if (!session) redirect("/admin-compylo-technology/login");
   const rows = databaseEnabled()
     ? await prisma.socialLink.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }).catch(() => [])
     : [];

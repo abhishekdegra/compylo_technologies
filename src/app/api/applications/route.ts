@@ -23,6 +23,9 @@ export async function POST(request: NextRequest) {
   if (resume.type !== "application/pdf" || !/\.pdf$/i.test(resume.name) || !pdfHeader || !pdfTrailer) {
     return NextResponse.json({ message: "Please attach a valid PDF résumé." }, { status: 400 });
   }
+  if (/\/(?:JavaScript|JS|Launch|OpenAction|RichMedia|EmbeddedFile)\b/i.test(bytes.toString("latin1"))) {
+    return NextResponse.json({ message: "PDF contains unsupported active or embedded content." }, { status: 400 });
+  }
   const blocked = await checkBot(fields, "applications");
   if (blocked) return blocked;
   const position = parsed.data.position;

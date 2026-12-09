@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
-      ...["/admin/:path*", "/api/:path*"].map((source) => ({
+      ...["/admin-compylo-technology/:path*", "/api/:path*"].map((source) => ({
         source,
         headers: [
           { key: "Cache-Control", value: "private, no-store" },

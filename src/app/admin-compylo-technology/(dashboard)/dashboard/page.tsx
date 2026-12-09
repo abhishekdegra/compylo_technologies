@@ -7,7 +7,7 @@ import { databaseEnabled, prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/admin-compylo-technology/login");
   let stats = { leads: 0, appointments: 0, applications: 0, newsletter: 0 };
   let recent: { id: string; name: string; email: string; createdAt: Date; status: string }[] = [];
   if (databaseEnabled()) {
@@ -24,10 +24,10 @@ export default async function DashboardPage() {
     } catch { /* setup state renders zeroes */ }
   }
   const cards = [
-    ["New enquiries", stats.leads, Inbox, "/admin/inbox"],
-    ["Call requests", stats.appointments, CalendarDays, "/admin/appointments"],
-    ["Job applications", stats.applications, FileUser, "/admin/applications"],
-    ["Newsletter", stats.newsletter, Mail, "/admin/newsletter"],
+    ["New enquiries", stats.leads, Inbox, "/admin-compylo-technology/inbox"],
+    ["Call requests", stats.appointments, CalendarDays, "/admin-compylo-technology/appointments"],
+    ["Job applications", stats.applications, FileUser, "/admin-compylo-technology/applications"],
+    ["Newsletter", stats.newsletter, Mail, "/admin-compylo-technology/newsletter"],
   ] as const;
 
   return (
@@ -55,7 +55,7 @@ export default async function DashboardPage() {
             <h2>Recent enquiries</h2>
             <p>Latest project conversations from the website.</p>
           </div>
-          <Link href="/admin/inbox">Open enquiries</Link>
+          <Link href="/admin-compylo-technology/inbox">Open enquiries</Link>
         </div>
         {recent.length ? (
           <div className="admin-mini-list">

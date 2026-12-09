@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
-  if (session.role !== "SUPER_ADMIN") redirect("/admin/dashboard");
+  if (!session) redirect("/admin-compylo-technology/login");
+  if (session.role !== "SUPER_ADMIN") redirect("/admin-compylo-technology/dashboard");
   let values = company;
   if (databaseEnabled()) {
     try {

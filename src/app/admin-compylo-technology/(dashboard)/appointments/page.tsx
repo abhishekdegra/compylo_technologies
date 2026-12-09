@@ -8,7 +8,7 @@ import { databaseEnabled, prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function AppointmentsPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/admin-compylo-technology/login");
 
   const [counts, appointments] = await Promise.all([
     getInboxCounts(),

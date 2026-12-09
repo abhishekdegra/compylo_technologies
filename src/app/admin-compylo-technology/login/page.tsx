@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLoginPage() {
-  if (await getAdminSession()) redirect("/admin/dashboard");
+  if (await getAdminSession()) redirect("/admin-compylo-technology/dashboard");
   return <div className="admin-login"><div className="admin-login-brand"><Logo /><small>Secure administration</small></div><LoginForm /><Link href="/">Return to website</Link></div>;
 }

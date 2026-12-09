@@ -26,36 +26,36 @@ const navGroups = [
   {
     label: "Workspace",
     adminOnly: false,
-    links: [["/admin/dashboard", "Overview", Gauge]],
+    links: [["/admin-compylo-technology/dashboard", "Overview", Gauge]],
   },
   {
     label: "Inbox & Requests",
     adminOnly: false,
     links: [
-      ["/admin/inbox", "Enquiries", Inbox],
-      ["/admin/appointments", "Appointments", CalendarDays],
-      ["/admin/applications", "Applications", FileUser],
-      ["/admin/newsletter", "Newsletter", Mail],
+      ["/admin-compylo-technology/inbox", "Enquiries", Inbox],
+      ["/admin-compylo-technology/appointments", "Appointments", CalendarDays],
+      ["/admin-compylo-technology/applications", "Applications", FileUser],
+      ["/admin-compylo-technology/newsletter", "Newsletter", Mail],
     ],
   },
   {
     label: "Content",
     adminOnly: false,
     links: [
-      ["/admin/manage/services", "Services", Layers3],
-      ["/admin/manage/projects", "Projects", BriefcaseBusiness],
-      ["/admin/manage/team", "Team", UsersRound],
-      ["/admin/manage/jobs", "Careers", BriefcaseBusiness],
-      ["/admin/manage/pages", "Page content", FileText],
-      ["/admin/social", "Social links", Share2],
+      ["/admin-compylo-technology/manage/services", "Services", Layers3],
+      ["/admin-compylo-technology/manage/projects", "Projects", BriefcaseBusiness],
+      ["/admin-compylo-technology/manage/team", "Team", UsersRound],
+      ["/admin-compylo-technology/manage/jobs", "Careers", BriefcaseBusiness],
+      ["/admin-compylo-technology/manage/pages", "Page content", FileText],
+      ["/admin-compylo-technology/social", "Social links", Share2],
     ],
   },
   {
     label: "Configuration",
     adminOnly: true,
     links: [
-      ["/admin/website", "Website sections", LayoutTemplate],
-      ["/admin/settings", "Settings", Settings],
+      ["/admin-compylo-technology/website", "Website sections", LayoutTemplate],
+      ["/admin-compylo-technology/settings", "Settings", Settings],
     ],
   },
 ] as const;
@@ -76,7 +76,7 @@ export function AdminShell({ children, username, canManageSettings }: { children
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/admin/login");
+    router.replace("/admin-compylo-technology/login");
     router.refresh();
   }
 

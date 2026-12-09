@@ -17,10 +17,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if ((path === "/admin" || path.startsWith("/admin/")) && path !== "/admin/login") {
+  if ((path === "/admin-compylo-technology" || path.startsWith("/admin-compylo-technology/")) && path !== "/admin-compylo-technology/login") {
     const token = request.cookies.get(SESSION_COOKIE)?.value;
     if (!token || !(await verifySessionToken(token))) {
-      return NextResponse.redirect(new URL("/admin/login", request.url), {
+      return NextResponse.redirect(new URL("/admin-compylo-technology/login", request.url), {
         headers: { "Cache-Control": "private, no-store" },
       });
     }

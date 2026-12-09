@@ -41,24 +41,39 @@ function rateLimit(key: string, limit: number, windowMs: number) {
 }
 
 const formLimits: Record<string, number> = {
-  "/api/auth/login": 30,
+  "/api/auth/login": 12,
   "/api/contact": 5,
   "/api/appointments": 4,
-  "/api/newsletter": 4,
+  "/api/newsletter": 3,
   "/api/applications": 3,
 };
+
+export function getClientIp(request: NextRequest): string | null {
+  const configured = process.env.TRUSTED_CLIENT_IP_HEADER;
+  if (configured !== undefined) {
+    const header = configured.trim().toLowerCase();
+    if (!header || !/^[a-z0-9-]{1,64}$/.test(header)) return null;
+    const value = request.headers.get(header)?.split(",")[0]?.trim();
+    return value && isIP(value) ? value : null;
+  }
+  if (process.env.NODE_ENV !== "production") return null;
+  for (const header of ["x-nf-client-connection-ip", "cf-connecting-ip"]) {
+    const value = request.headers.get(header)?.split(",")[0]?.trim();
+    if (value && isIP(value)) return value;
+  }
+  return null;
+}
 
 export function checkApiRate(request: NextRequest) {
   if (request.method === "OPTIONS") return 0;
   const path = request.nextUrl.pathname.replace(/\/$/, "");
   const limit = formLimits[path];
   if (!limit || request.method !== "POST") return rateLimit("other-api", 240, 60_000);
-  const trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER;
-  const ip = trustedHeader ? request.headers.get(trustedHeader)?.trim() : undefined;
-  const windowMs = path === "/api/applications" ? 30 * 60_000 : 10 * 60_000;
+  const ip = getClientIp(request);
+  const windowMs = path === "/api/applications" ? 30 * 60_000 : path === "/api/newsletter" ? 15 * 60_000 : 10 * 60_000;
   const globalLimit = rateLimit(path, limit * 16, windowMs);
   if (globalLimit) return globalLimit;
-  if (ip && isIP(ip)) return rateLimit(`${path}:${ip}`, limit, windowMs);
+  if (ip) return rateLimit(`${path}:${ip}`, limit, windowMs);
   return path === "/api/auth/login" ? rateLimit(`${path}:shared`, limit, windowMs) : 0;
 }
 

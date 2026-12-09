@@ -4,6 +4,7 @@ import { authConfigured, createSessionToken, SESSION_COOKIE, sessionCookieOption
 import { prisma, databaseEnabled } from "@/lib/prisma";
 import { isSameOrigin, readBody } from "@/lib/security";
 import { loginSchema } from "@/lib/validators";
+import { checkBot } from "@/lib/bot";
 import { clearLoginFailures, getLoginLockSeconds, loginThrottleKey, recordLoginFailure } from "@/lib/login-security";
 
 const dummyHash = "$2b$12$zr94y9nn0ZCBKcVbeCVEq.9SVHCxzQlQxNRcjQpE6BAP7mlFW.ATK";
@@ -25,6 +26,8 @@ export async function POST(request: NextRequest) {
   try {
     const lockSeconds = await getLoginLockSeconds(throttleKey);
     if (lockSeconds) return locked(lockSeconds);
+    const blocked = await checkBot(body.json, "admin_login");
+    if (blocked) return blocked;
     const parsed = loginSchema.safeParse(body.json);
     if (!parsed.success) {
       const seconds = await recordLoginFailure(throttleKey);

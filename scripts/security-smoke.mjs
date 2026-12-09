@@ -65,7 +65,7 @@ try {
   console.log("PASS production headers, script nonces and nonce rotation");
 
   const collection = "/api/admin/collections/services";
-  await request("/admin/dashboard", 307);
+  await request("/admin-compylo-technology/dashboard", 307);
   await request(collection, 401);
   await request(collection, 401, { method: "POST", json: { data: {} } });
   await request("/api/auth/login", 401, { method: "POST", json: { identity, password: "invalid-test-password" } });

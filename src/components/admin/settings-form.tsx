@@ -80,7 +80,7 @@ export function SettingsForm({ initial }: { initial: CompanySettings }) {
             </small>
           </div>
         </div>
-        <Link href="/admin/social" className="button button-secondary">
+        <Link href="/admin-compylo-technology/social" className="button button-secondary">
           Manage social links
         </Link>
       </div>
